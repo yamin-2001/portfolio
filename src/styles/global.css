@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ theme --
+   The accent colours are lifted from the architecture diagrams so the site
+   and the diagrams read as one system.
+   -------------------------------------------------------------------------- */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f7f8fa;
+  --bg-elev: #ffffff;
+  --bg-sunken: #eef0f4;
+  --border: #dfe3ea;
+  --border-strong: #c6ccd6;
+  --text: #14171c;
+  --text-muted: #5b6472;
+  /* Clears 4.5:1 against --bg, --bg-elev and --bg-sunken alike. */
+  --text-faint: #666975;
+
+  --cyan: #0b7f96;
+  --violet: #6b4fbf;
+  --amber: #9a6a09;
+  --accent: var(--cyan);
+  /* Darker than --cyan so text on the accent fill clears 4.5:1. */
+  --accent-on: #ffffff;
+
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.12);
+  --shadow-lg: 0 2px 4px rgb(16 24 40 / 0.05), 0 20px 44px -16px rgb(16 24 40 / 0.2);
+}
+
+.dark {
+  --bg: #12161d;
+  --bg-elev: #181e28;
+  --bg-sunken: #0e1218;
+  --border: #262d38;
+  --border-strong: #39424f;
+  --text: #eef1f6;
+  --text-muted: #9aa5b4;
+  --text-faint: #7d8797;
+
+  --cyan: #38dcf5;
+  --violet: #c0aaff;
+  --amber: #fbc668;
+  --accent: var(--cyan);
+  --accent-on: #06121a;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -16px rgb(0 0 0 / 0.65);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-sunken: var(--bg-sunken);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --color-amber: var(--amber);
+  --color-accent: var(--accent);
+  --color-accent-on: var(--accent-on);
+  --font-sans:
+    'Inter var', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+}
+
+/* --------------------------------------------------------------- base ----- */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv02', 'cv03', 'cv04';
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ------------------------------------------------------------ components -- */
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Small caps label above each section title. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .card {
+    background-color: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    box-shadow: var(--shadow);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--border);
+    background-color: var(--bg-sunken);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .link {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  }
+
+  .link:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  /* Accent variants for project cards. */
+  .accent-cyan {
+    --accent: var(--cyan);
+  }
+  .accent-violet {
+    --accent: var(--violet);
+  }
+  .accent-amber {
+    --accent: var(--amber);
+  }
+}

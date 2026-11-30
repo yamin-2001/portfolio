@@ -1,0 +1,144 @@
+---
+import Icon from './Icon.astro';
+import { competitive } from '../data/site';
+
+const cf = competitive.codeforces;
+const lc = competitive.leetcode;
+---
+
+<section id="competitive" class="scroll-mt-24 py-16 sm:py-20">
+  <div class="wrap">
+    <p class="eyebrow">Competitive Programming</p>
+    <h2 class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+      Competitive programming
+    </h2>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      <!-- Codeforces -->
+      <div class="card p-5 sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-semibold tracking-tight">Codeforces</h3>
+            <p class="mt-0.5 text-sm text-muted">
+              Handle <span class="font-mono">{cf.handle}</span>
+            </p>
+          </div>
+          <a
+            href={cf.href}
+            target="_blank"
+            rel="me noopener noreferrer"
+            class="shrink-0 rounded-lg border border-line p-2 text-muted transition-colors hover:border-line-strong hover:text-ink"
+            aria-label="Codeforces profile"
+          >
+            <Icon name="codeforces" class="h-5 w-5" />
+          </a>
+        </div>
+
+        <dl class="mt-5 grid grid-cols-2 gap-4">
+          <div class="rounded-lg border border-line bg-sunken p-4">
+            <dt class="eyebrow">Max rating</dt>
+            <dd class="mt-1.5">
+              <span class="block text-2xl font-semibold tabular-nums">
+                {cf.maxRating}
+              </span>
+              <span class="mt-0.5 block text-xs text-muted">{cf.peakRank} peak</span>
+            </dd>
+          </div>
+          <div class="rounded-lg border border-line bg-sunken p-4">
+            <dt class="eyebrow">Current</dt>
+            <dd class="mt-1.5">
+              <span class="block text-2xl font-semibold tabular-nums">
+                {cf.currentRating}
+              </span>
+              <span class="mt-0.5 block text-xs text-muted">{cf.currentRank}</span>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="mt-5">
+          <p class="eyebrow">Problems solved</p>
+          {
+            cf.problemsSolved !== null ? (
+              <div class="mt-2 flex items-baseline gap-3">
+                <span class="text-3xl font-semibold tabular-nums">
+                  {cf.problemsSolved}
+                </span>
+                <span class="text-sm text-muted">problems solved</span>
+              </div>
+            ) : (
+              <p class="mt-2 text-sm leading-relaxed text-muted">
+                {cf.problemsSolvedNote}
+              </p>
+            )
+          }
+          {
+            // Dev-only marker: shown while the total is still unverified so
+            // it is not forgotten, but never published to the live site.
+            import.meta.env.DEV && cf.problemsSolved === null && (
+              <p class="mt-2.5 inline-flex items-center gap-2 rounded-md border border-dashed border-line-strong px-2.5 py-1 font-mono text-xs text-faint">
+                TODO — total to be confirmed
+              </p>
+            )
+          }
+        </div>
+
+        <div class="mt-5">
+          <p class="eyebrow">Platforms</p>
+          <ul class="mt-2.5 flex flex-wrap gap-1.5">
+            {
+              cf.platforms.map((p) => (
+                <li class="chip">{p}</li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- LeetCode + contests -->
+      <div class="space-y-6">
+        <div class="card p-5 sm:p-7">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-semibold tracking-tight">LeetCode</h3>
+              <p class="mt-0.5 text-sm text-muted">
+                <span class="font-mono">{lc.handle}</span>
+              </p>
+            </div>
+            <a
+              href={lc.href}
+              target="_blank"
+              rel="me noopener noreferrer"
+              class="shrink-0 rounded-lg border border-line p-2 text-muted transition-colors hover:border-line-strong hover:text-ink"
+              aria-label="LeetCode profile"
+            >
+              <Icon name="leetcode" class="h-5 w-5" />
+            </a>
+          </div>
+
+          <div class="mt-5 flex items-baseline gap-3">
+            <span class="text-3xl font-semibold tabular-nums">{lc.solved}</span>
+            <span class="text-sm text-muted">problems solved</span>
+          </div>
+          <p class="mt-1 font-mono text-xs text-faint">{lc.breakdown}</p>
+        </div>
+
+        <div class="card p-5 sm:p-7">
+          <h3 class="text-lg font-semibold tracking-tight">Contest results</h3>
+          <ul class="mt-4 divide-y divide-line">
+            {
+              competitive.contests.map((c) => (
+                <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-3 first:pt-0 last:pb-0">
+                  <span class="text-sm leading-snug">{c.name}</span>
+                  <span class="font-mono text-xs whitespace-nowrap text-muted">
+                    {c.result}
+                    {c.detail && <span class="text-faint"> {c.detail}</span>}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

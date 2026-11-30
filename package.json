@@ -1,0 +1,35 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check:links": "python3 scripts/check_links.py",
+    "check:a11y": "node scripts/check_a11y.mjs",
+    "check:interactions": "node scripts/check_interactions.mjs",
+    "check:header": "node scripts/check_header.mjs",
+    "check:perf": "node scripts/check_performance.mjs && node scripts/check_performance_full.mjs",
+    "check:lighthouse": "node scripts/check_lighthouse.mjs",
+    "check:lighthouse:mobile": "node scripts/check_lighthouse_mobile.mjs",
+    "check:paths": "python3 scripts/check_paths.py",
+    "assets:og": "python3 scripts/generate_og.py",
+    "assets:posters": "python3 scripts/optimize_posters.py"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "lighthouse": "^13.6.0",
+    "playwright": "^1.65.1"
+  }
+}
