@@ -29,6 +29,11 @@ const nav = [
 const ogImage = Astro.site
   ? new URL(publicPath('og.png'), Astro.site).href
   : new URL(publicPath('og.png'), Astro.url).href;
+
+// The canonical URL of the page, for the link tag and for og:url.
+const canonical = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).href
+  : Astro.url.href;
 ---
 
 <!doctype html>
@@ -38,9 +43,10 @@ const ogImage = Astro.site
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href} />
+    <link rel="canonical" href={canonical} />
 
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />

@@ -29,6 +29,8 @@ npm run preview    # serve dist/ locally
 | `npm run check:perf` | Report page weight, request count and load timings |
 | `npm run check:lighthouse` | Lighthouse audit (`check:lighthouse:mobile` for mobile) |
 | `npm run check:paths` | Confirm every asset path works at the domain root and under a sub-path |
+| `python3 scripts/serve_subpath.py` | Serve `dist/` under `/portfolio` and check every referenced path resolves |
+| `python3 scripts/show_meta.py` | Print the canonical URL, og:image, asset paths, sitemap and robots.txt |
 
 The check scripts need the site running — `npm run preview` in another terminal, or point them
 elsewhere with `BASE=https://your-site npm run check:links`.
@@ -126,7 +128,10 @@ portfolio/
 │   ├── check_a11y.mjs         # axe-core audit
 │   ├── check_interactions.mjs # interaction tests
 │   ├── check_performance*.mjs # page weight
-│   └── check_lighthouse*.mjs  # Lighthouse
+│   ├── check_lighthouse*.mjs  # Lighthouse
+│   ├── check_paths.py         # asset paths at the root and under a sub-path
+│   ├── serve_subpath.py       # serve dist/ under /portfolio and check every path
+│   └── show_meta.py           # print canonical, og:image, sitemap, robots.txt
 ├── src/
 │   ├── components/            # one .astro file per section
 │   ├── data/
@@ -194,32 +199,65 @@ The whole page is **~160 KB** including all five diagrams, across 7 requests.
 
 ## Deploying
 
-The site is a static build, so any of these work:
+The site is a static build, so any of these work.
 
-**GitHub Pages** — the default, and already wired up. `astro.config.mjs` sets `site` to
-`https://yamin-2001.github.io`, and `.github/workflows/deploy.yml` builds the site and publishes
-`dist/` on every push to the default branch.
+### GitHub Pages — `yamin-2001/portfolio` (the current target)
+
+This repository is a **project site**: a repo named anything other than `<user>.github.io` is
+served from a sub-path. So it lives at
+
+```
+https://yamin-2001.github.io/portfolio/
+```
+
+`astro.config.mjs` is set up for exactly that, and takes both values from the environment:
+
+```js
+const SITE = process.env.SITE ?? 'https://yamin-2001.github.io';
+const BASE = process.env.BASE ?? '/portfolio/';
+```
+
+`SITE` is the origin and `BASE` is the path under it. To serve from the domain root instead
+(a `<user>.github.io` repo, or a custom domain), build with `BASE=/`:
 
 ```sh
-git remote add origin https://github.com/yamin-2001/yamin-2001.github.io.git
+SITE=https://yamin-2001.github.io BASE=/ npm run build
+```
+
+To move the site, set both. Nothing else in the codebase hardcodes a path — files under
+`public/` are referenced through `publicPath()` in `src/lib/paths.ts`, which joins them onto
+`import.meta.env.BASE_URL`.
+
+**Publishing it:**
+
+```sh
+git remote add origin https://github.com/yamin-2001/portfolio.git
 git push -u origin main
 ```
 
-Then in the repository settings, set **Pages → Source** to **GitHub Actions**. The first push
-publishes the site; later pushes redeploy it.
+Then in the repository settings, set **Settings → Pages → Source** to **GitHub Actions**. The
+first push publishes the site; later pushes redeploy it.
 
-> The repository must be named `yamin-2001.github.io`. That is a *user site* — it is served from
-> the domain root, which is what `base: '/'` assumes. A repository named anything else is served
-> from a sub-path (`/portfolio/`), and you would need to change `base` in `astro.config.mjs` to
-> match.
+`.github/workflows/deploy.yml` builds the site and publishes `dist/`. It needs the
+`pages: write` and `id-token: write` permissions, which the workflow already requests.
 
-If you serve it from a sub-path instead of a custom domain, change `base` in `astro.config.mjs` to
-match, e.g. `base: '/portfolio/'`. Assets under `public/` are referenced through `publicPath()` in
-`src/lib/paths.ts` so they follow the base path; `npm run check:paths` builds both ways and
-confirms every path is correct.
+**Checking a sub-path build locally.** `astro preview` always serves from the root, so it cannot
+catch a path that is wrong under a sub-path. `scripts/serve_subpath.py` does:
 
-**Vercel / Netlify** — point the build command at `npm run build` and the output directory at
-`dist`. Nothing else to configure.
+```sh
+npm run build
+python3 scripts/serve_subpath.py 4400 /portfolio
+```
+
+It mounts `dist/` under `/portfolio` the way GitHub Pages does and checks that every path the
+page references — the stylesheet, the CV, the five diagram posters, the favicons, the sitemap
+and `robots.txt` — actually resolves. `--offline` runs the same check against the filesystem
+without binding a socket.
+
+### Other hosts
+
+**Vercel / Netlify** — build command `npm run build`, output directory `dist`. Set `BASE` to
+`/` unless the host serves the site from a sub-path.
 
 **Cloudflare Pages** — same as Vercel: build command `npm run build`, output `dist`.
 
