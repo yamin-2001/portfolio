@@ -38,6 +38,9 @@ def build_with(base):
 root_paths = build_with("/")
 sub_paths = build_with("/portfolio/")
 
+# Leave the build matching the configured base, not the last one tried.
+build_with("/")
+
 print("base '/'            -> %d paths" % len(root_paths))
 for p in root_paths:
     print("   ", p)
