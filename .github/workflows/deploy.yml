@@ -44,6 +44,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Turns Pages on for this repository with the `github-pages` build type.
+      #
+      # Without it, `deploy-pages` fails with a 404 when it tries to create
+      # the deployment — the repository has to have Pages enabled before a
+      # deployment can exist, and this is the only step that can do that
+      # without someone visiting the repository settings.
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
       - name: Build
         run: npm run build
         env:
