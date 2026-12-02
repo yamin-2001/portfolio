@@ -7,7 +7,7 @@ Built with [React](https://react.dev), [Vite](https://vite.dev), [TypeScript](ht
 [Tailwind CSS v4](https://tailwindcss.com) and [daisyUI](https://daisyui.com). No backend. The build output
 is plain HTML, one CSS file and two small JavaScript bundles.
 
-![Lighthouse](https://img.shields.io/badge/lighthouse-98%20%2F%20100%20%2F%20100%20%2F%20100-4c1f6f)
+[Live site](https://yamin-2001.github.io/portfolio/) · ![Lighthouse](https://img.shields.io/badge/lighthouse-98%20%2F%20100%20%2F%20100%20%2F%20100-4c1f6f)
 
 ---
 
@@ -386,6 +386,13 @@ first push publishes the site; later pushes redeploy it.
 
 `.github/workflows/deploy.yml` builds the site and publishes `dist/`. It needs the
 `pages: write` and `id-token: write` permissions, which the workflow already requests.
+
+> **The one-time step.** A repository has to have Pages enabled before a deployment can exist,
+> and creating that first Pages site can only be done in the repository settings — the API
+> cannot create one from nothing, so `actions/configure-pages` fails with "Get Pages site
+> failed" until it exists. That step is therefore marked `continue-on-error`, so it never
+> blocks the build; the deploy job is what reports whether Pages is really enabled, and it
+> says so plainly when it is not.
 
 **Checking a sub-path build locally.** `vite preview` always serves from the root, so it cannot
 catch a path that is wrong under a sub-path. `scripts/serve_subpath.py` does:

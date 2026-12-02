@@ -44,14 +44,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Turns Pages on for this repository with the `github-pages` build type.
+      # Prepares the Pages site for a deployment.
       #
-      # Without it, `deploy-pages` fails with a 404 when it tries to create
-      # the deployment — the repository has to have Pages enabled before a
-      # deployment can exist, and this is the only step that can do that
-      # without someone visiting the repository settings.
+      # `configure-pages` reads the existing Pages site and sets its build
+      # type to `github-pages`. It can only do that once a Pages site exists
+      # for the repository, and on a repository that has never had one the
+      # step fails with "Get Pages site failed" — creating that first site
+      # is a one-time action under Settings -> Pages.
+      #
+      # `continue-on-error` is deliberate: the step is a convenience, not a
+      # requirement, and a failure here must not stop the site from building.
+      # The deploy job is the one that reports whether Pages is really
+      # enabled, and it says so plainly when it is not.
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        continue-on-error: true
 
       - name: Build
         run: npm run build
