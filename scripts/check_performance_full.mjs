@@ -32,13 +32,31 @@ const images = requests.filter((r) => r.type === 'image');
 console.log('=== after full scroll ===');
 console.log(`  requests: ${requests.length}`);
 console.log(`  total:    ${(total / 1024).toFixed(1)} KB`);
-console.log(`  images:   ${images.length}  (${(images.reduce((s, r) => s + r.size, 0) / 1024).toFixed(1)} KB)`);
+console.log(
+  `  images:   ${images.length}  (${(images.reduce((s, r) => s + r.size, 0) / 1024).toFixed(1)} KB)`,
+);
 console.log('\n  per image:');
 for (const r of images.sort((a, b) => b.size - a.size)) {
   console.log(`    ${(r.size / 1024).toFixed(1).padStart(8)} KB  ${r.url.replace(BASE, '/')}`);
 }
 
 const gifRequests = requests.filter((r) => r.url.endsWith('.gif'));
-console.log(`\n  gifs fetched: ${gifRequests.length} (should be 0 — gifs load on hover only)`);
+console.log(
+  `\n  gifs fetched: ${gifRequests.length} (the animated GIFs are the lightbox images, so 0 is expected here)`,
+);
+
+// The live diagrams are SVG, so they cost nothing beyond the markup.
+const svgNodes = await page.evaluate(
+  () => document.querySelectorAll('[data-live-diagram] [data-node]').length,
+);
+const svgEdges = await page.evaluate(
+  () => document.querySelectorAll('[data-live-diagram] [data-edge]').length,
+);
+console.log(`  live svg:   ${svgNodes} nodes, ${svgEdges} edges`);
 
 await browser.close();
+
+if (gifRequests.length !== 0) {
+  console.error(`\nFAIL: ${gifRequests.length} GIFs were fetched by scrolling alone`);
+  process.exit(1);
+}

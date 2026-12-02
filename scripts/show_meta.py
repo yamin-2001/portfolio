@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print the absolute URLs and asset paths from the built HTML.
 
-Astro emits the page as one long line, so grep is awkward. This pulls out
+The page is emitted as one long line, so grep is awkward. This pulls out
 the tags that carry absolute URLs, which are the ones that have to be
 right for a deployed site: the canonical link, the Open Graph image, and
 every path that starts with a slash.
@@ -39,7 +39,7 @@ for p in paths:
 
 print()
 print("=== sitemap ===")
-sitemap = os.path.join(ROOT, "dist", "sitemap-0.xml")
+sitemap = os.path.join(ROOT, "dist", "sitemap.xml")
 if os.path.exists(sitemap):
     for loc in re.findall(r"<loc>([^<]+)</loc>", open(sitemap).read()):
         print("  ", loc)

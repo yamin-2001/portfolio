@@ -28,7 +28,9 @@ for (const w of WIDTHS) {
     const vis = (el) => {
       if (!el) return false;
       const s = getComputedStyle(el);
-      return s.display !== 'none' && s.visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
+      return (
+        s.display !== 'none' && s.visibility !== 'hidden' && el.getBoundingClientRect().width > 0
+      );
     };
 
     // Does the header bar exceed the viewport?
@@ -41,8 +43,7 @@ for (const w of WIDTHS) {
     let nameLines = 0;
     if (vis(name)) {
       const probe = document.createElement('span');
-      probe.style.cssText =
-        'position:absolute;visibility:hidden;white-space:nowrap;';
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;';
       const cs = getComputedStyle(name);
       probe.style.font = cs.font;
       probe.textContent = 'Ag';
@@ -61,7 +62,12 @@ for (const w of WIDTHS) {
       for (let j = i + 1; j < kids.length; j++) {
         const a = kids[i].box;
         const b = kids[j].box;
-        if (a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1) {
+        if (
+          a.right > b.left + 1 &&
+          b.right > a.left + 1 &&
+          a.bottom > b.top + 1 &&
+          b.bottom > a.top + 1
+        ) {
           overlaps++;
         }
       }
@@ -99,7 +105,7 @@ for (const w of WIDTHS) {
   console.log(
     `  ${String(w).padStart(4)}px  ${bad ? 'FAIL' : 'ok  '}  ` +
       `hscroll=${hScroll ? 'YES' : 'no '}  nameLines=${r.nameLines}  navWraps=${r.navWraps}  ` +
-      `overlaps=${r.overlaps}  [nav=${r.hasNav ? 'y' : 'n'} menu=${r.hasMenu ? 'y' : 'n'} cv=${r.hasCv ? 'y' : 'n'}]`
+      `overlaps=${r.overlaps}  [nav=${r.hasNav ? 'y' : 'n'} menu=${r.hasMenu ? 'y' : 'n'} cv=${r.hasCv ? 'y' : 'n'}]`,
   );
 }
 

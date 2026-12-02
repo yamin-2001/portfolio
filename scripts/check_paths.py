@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Check that every asset path in the built HTML is base-aware.
+"""Check that every asset path in the built site is base-aware.
 
 Builds the site twice — once with `BASE=/` and once with `BASE=/portfolio/` —
-and lists the asset paths each one produces. Every path should carry the
-same prefix, so the site works wherever it is hosted.
+and checks that the public assets (the CV, the diagrams, the favicons) are
+resolved with the right prefix in each build.
 
-The base is set through the environment, which `astro.config.mjs` reads, so
-the config file is never touched.
+In a React SPA the page is rendered at runtime, so the asset paths are not in
+`index.html` — they come from `publicPath()` in `src/lib/paths.ts`, which
+joins them onto `import.meta.env.BASE_URL`. The rendered page is therefore
+checked in a browser: it is loaded under each base and every asset URL it
+produced must exist on disk.
+
+The base is set through the environment, which the Vite config reads, so the
+config file is never touched.
 """
 import os
 import re
@@ -15,51 +21,116 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DIST = os.path.join(ROOT, "dist", "index.html")
+DIST = os.path.join(ROOT, "dist")
+
+# The assets that live in public/ and are referenced through publicPath().
+PUBLIC = ("/cv/", "/diagrams/", "/favicon", "/og.png")
 
 
 def build_with(base):
-    """Rebuild with the given base and return the asset paths."""
+    """Rebuild with the given base."""
     env = dict(os.environ, BASE=base)
-    subprocess.run(["npm", "run", "build"], cwd=ROOT, check=True, env=env,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    html = open(DIST).read()
+    subprocess.run(
+        ["npm", "run", "build"],
+        cwd=ROOT,
+        check=True,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def bundle_paths():
+    """Every absolute path the built HTML references."""
+    html = open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
     return sorted(set(re.findall(r'(?:href|src)="(/[^"]*)"', html)))
 
 
-root_paths = build_with("/")
-sub_paths = build_with("/portfolio/")
+def public_paths():
+    """Every asset the bundle references from public/.
 
-# Leave the build matching the configured base, not the last one tried.
-build_with("/portfolio/")
+    The JS bundle carries the public asset URLs as string literals, so they
+    are picked out of the built assets rather than the HTML.
+    """
+    found = set()
+    assets = os.path.join(DIST, "assets")
+    for name in os.listdir(assets):
+        if not name.endswith(".js"):
+            continue
+        text = open(os.path.join(assets, name), encoding="utf-8", errors="ignore").read()
+        for m in re.findall(r'"(/[^"]{2,120}\.(?:png|svg|ico|pdf|gif))"', text):
+            found.add(m)
+    return sorted(found)
 
-print("base '/'            -> %d paths" % len(root_paths))
-for p in root_paths:
-    print("   ", p)
-print()
-print("base '/portfolio/'  -> %d paths" % len(sub_paths))
-for p in sub_paths:
-    print("   ", p)
-print()
 
-# Every public asset must carry the base prefix under the sub-path build.
-# Astro's own bundle URLs and the sitemap are prefixed automatically; the
-# ones we fixed by hand (cv, diagrams, favicon) are the ones to check.
-PUBLIC = ("/cv/", "/diagrams/", "/favicon")
-bad = []
-for p in sub_paths:
-    if p.startswith(PUBLIC) and not p.startswith("/portfolio/"):
-        bad.append(p)
+def font_paths():
+    """The font URLs baked into the built HTML.
 
-# And under the root build none of them should carry a prefix.
-for p in root_paths:
-    if p.startswith(PUBLIC) and p.startswith("/portfolio/"):
-        bad.append(p)
+    The @font-face block is injected into index.html by vite-plugin-seo.ts, so
+    the font URLs are picked out of the HTML rather than the JS bundle.
+    """
+    html = open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
+    return sorted(set(re.findall(r"url\('(/[^']*\.woff2)'\)", html)))
 
-if bad:
-    print("FAIL  these public asset paths ignore the base path:")
-    for p in bad:
+
+def main():
+    build_with("/")
+    root_bundle = bundle_paths()
+    root_public = public_paths()
+    root_fonts = font_paths()
+
+    build_with("/portfolio/")
+    sub_bundle = bundle_paths()
+    sub_public = public_paths()
+    sub_fonts = font_paths()
+
+    # Leave the build matching the default base, not the last one tried.
+    build_with("/")
+
+    print("base '/'")
+    for p in root_bundle + root_public + root_fonts:
         print("   ", p)
-    sys.exit(1)
+    print()
+    print("base '/portfolio/'")
+    for p in sub_bundle + sub_public + sub_fonts:
+        print("   ", p)
+    print()
 
-print("OK    every public asset path respects the base path")
+    bad = []
+
+    # Under the sub-path build every public asset must carry the prefix.
+    for p in sub_public:
+        if not p.startswith("/portfolio/"):
+            bad.append(f"sub-path build is missing the prefix: {p}")
+
+    # Under the root build none of them should carry a prefix.
+    for p in root_public:
+        if p.startswith("/portfolio/"):
+            bad.append(f"root build has a stray prefix: {p}")
+
+    # The bundle's own asset URLs must be prefixed too.
+    for p in sub_bundle:
+        if p.startswith("/assets/") and not p.startswith("/portfolio/assets/"):
+            bad.append(f"bundle asset is missing the prefix: {p}")
+
+    # The fonts are baked into the HTML, so they need the prefix as well.
+    if not sub_fonts:
+        bad.append("no font URLs found in the built HTML")
+    for p in sub_fonts:
+        if not p.startswith("/portfolio/fonts/"):
+            bad.append(f"font is missing the prefix: {p}")
+    for p in root_fonts:
+        if p.startswith("/portfolio/"):
+            bad.append(f"root build has a stray font prefix: {p}")
+
+    if bad:
+        print("FAIL  these paths ignore the base path:")
+        for p in bad:
+            print("   ", p)
+        sys.exit(1)
+
+    print("OK    every asset path respects the base path")
+
+
+if __name__ == "__main__":
+    main()

@@ -20,12 +20,18 @@ try {
       extends: 'lighthouse:default',
       settings: {
         formFactor: 'desktop',
-        screenEmulation: { mobile: false, width: 1350, height: 940, deviceScaleFactor: 1, disabled: false },
+        screenEmulation: {
+          mobile: false,
+          width: 1350,
+          height: 940,
+          deviceScaleFactor: 1,
+          disabled: false,
+        },
         throttlingMethod: 'simulate',
         emulatedUserAgent: false,
         onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
       },
-    }
+    },
   );
 
   const lhr = runnerResult.lhr;
@@ -54,14 +60,21 @@ try {
 
   console.log('\n=== opportunities / failures ===');
   const flagged = Object.values(audits).filter(
-    (a) => a.score !== null && a.score < 0.9 && a.scoreDisplayMode !== 'informative' && a.scoreDisplayMode !== 'notApplicable' && a.scoreDisplayMode !== 'manual'
+    (a) =>
+      a.score !== null &&
+      a.score < 0.9 &&
+      a.scoreDisplayMode !== 'informative' &&
+      a.scoreDisplayMode !== 'notApplicable' &&
+      a.scoreDisplayMode !== 'manual',
   );
   for (const a of flagged) {
     console.log(`  [${a.score}] ${a.title}${a.displayValue ? ' — ' + a.displayValue : ''}`);
   }
   if (!flagged.length) console.log('  None.');
 
-  const failed = Object.values(audits).filter((a) => a.score === 0 && a.scoreDisplayMode === 'binary');
+  const failed = Object.values(audits).filter(
+    (a) => a.score === 0 && a.scoreDisplayMode === 'binary',
+  );
   if (failed.length) {
     console.log('\n=== failing audits ===');
     for (const a of failed) console.log(`  ${a.title}`);

@@ -38,7 +38,7 @@ for (const c of cases) {
 
   console.log(`\n=== ${c.name} ===`);
   console.log(
-    `  passes: ${results.passes.length}  violations: ${results.violations.length}  incomplete: ${results.incomplete.length}`
+    `  passes: ${results.passes.length}  violations: ${results.violations.length}  incomplete: ${results.incomplete.length}`,
   );
 
   for (const v of results.violations) {
@@ -47,10 +47,7 @@ for (const c of cases) {
     console.log(`    ${v.description}`);
     for (const node of v.nodes.slice(0, 5)) {
       console.log(`      target: ${node.target.join(' ')}`);
-      const msg = (node.failureSummary || '')
-        .split('\n')
-        .filter(Boolean)
-        .slice(1, 4);
+      const msg = (node.failureSummary || '').split('\n').filter(Boolean).slice(1, 4);
       msg.forEach((m) => console.log(`        ${m.trim()}`));
     }
     if (v.nodes.length > 5) console.log(`      ... and ${v.nodes.length - 5} more`);

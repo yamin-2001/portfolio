@@ -1,15 +1,21 @@
 /**
  * Personal details and section content.
- * Facts here are taken from the CV (../cv/CV.tex) and the live profiles.
+ *
+ * Facts here are taken from the CV and the live profiles.
  */
 
 import { publicPath } from '../lib/paths';
 
+export type SocialLink = {
+  label: 'GitHub' | 'LinkedIn' | 'Codeforces' | 'LeetCode';
+  href: string;
+  handle: string;
+};
+
 export const profile = {
   name: 'Md. Ashabul Yamin',
   /** One-line positioning under the name. */
-  positioning:
-    'Backend and distributed systems engineer, and competitive programmer.',
+  positioning: 'Backend and distributed systems engineer, and competitive programmer.',
   location: 'Savar, Dhaka, Bangladesh',
   email: 'yamin200185@gmail.com',
   phone: '+8801714-788664',
@@ -17,10 +23,14 @@ export const profile = {
   resumeLabel: 'Download CV',
   links: [
     { label: 'GitHub', href: 'https://github.com/yamin-2001', handle: 'yamin-2001' },
-    { label: 'LinkedIn', href: 'https://linkedin.com/in/ashabulyamin', handle: 'in/ashabulyamin' },
+    {
+      label: 'LinkedIn',
+      href: 'https://linkedin.com/in/ashabulyamin',
+      handle: 'in/ashabulyamin',
+    },
     { label: 'Codeforces', href: 'https://codeforces.com/profile/Yamin_', handle: 'Yamin_' },
     { label: 'LeetCode', href: 'https://leetcode.com/u/yamin200185', handle: 'yamin200185' },
-  ],
+  ] satisfies SocialLink[],
 };
 
 export const about = [
@@ -62,37 +72,25 @@ export const competitive = {
   codeforces: {
     handle: 'Yamin_',
     href: 'https://codeforces.com/profile/Yamin_',
+    /** Peak rating — the highest rating reached on Codeforces. */
     maxRating: 1626,
-    currentRating: 1224,
     peakRank: 'Expert',
-    currentRank: 'pupil',
     /**
      * Combined problems-solved total across Codeforces, AtCoder, CodeChef,
-     * LightOJ, CSES, Toph and LeetCode. `null` until the figure is verified
-     * — the site then omits the number instead of publishing a guess.
+     * LightOJ, CSES and Toph.
      */
-    problemsSolved: null,
+    problemsSolved: 2675,
     problemsSolvedNote:
-      'Total problems solved across Codeforces, AtCoder, CodeChef, LightOJ, CSES, Toph and LeetCode.',
-    platforms: [
-      'Codeforces',
-      'AtCoder',
-      'CodeChef',
-      'LightOJ',
-      'CSES',
-      'Toph',
-      'LeetCode',
-    ],
-  },
-  leetcode: {
-    handle: 'yamin200185',
-    href: 'https://leetcode.com/u/yamin200185',
-    solved: 58,
-    breakdown: '43 C++ · 14 MySQL',
+      'Total problems solved across Codeforces, AtCoder, CodeChef, LightOJ, CSES and Toph.',
+    platforms: ['Codeforces', 'AtCoder', 'CodeChef', 'LightOJ', 'CSES', 'Toph'],
   },
   contests: [
     { name: 'NSUCEC Cybernauts IUPC 2026', result: 'Ranked 8th', detail: 'out of 150+ teams' },
-    { name: 'ICPC Asia West Continent Championship 2025–26', result: 'Qualified Participant', detail: '' },
+    {
+      name: 'ICPC Asia West Continent Championship 2025–26',
+      result: 'Qualified Participant',
+      detail: '',
+    },
     { name: 'ICPC Dhaka Regional 2025', result: 'Ranked 19th', detail: 'of 300+ teams' },
     { name: 'Uttara University IUPC 2025', result: 'Ranked 16th', detail: 'of 130+ teams' },
     { name: 'DUET IUPC 2025', result: 'Ranked 15th', detail: 'of 130+ teams' },
@@ -160,4 +158,14 @@ export const leadership = [
     org: 'University of Frontier Technology; UAP Bootcamp',
     period: 'Nov 2025 – Aug 2026',
   },
+];
+
+/** The sections shown in the header navigation, in order. */
+export const nav = [
+  { href: '#about', label: 'About' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#competitive', label: 'Competitive Programming', short: 'Competitive' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#contact', label: 'Contact' },
 ];

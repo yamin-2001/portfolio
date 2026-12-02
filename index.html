@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="portfolio">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Md. Ashabul Yamin — Backend and Distributed Systems</title>
+    <meta
+      name="description"
+      content="Portfolio of Md. Ashabul Yamin: backend and distributed systems engineer, and competitive programmer. Projects in Java, Spring Boot, Kafka and event-driven architecture."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
+    <script>
+      // Applied before paint so there is no flash of the wrong theme.
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = stored ? stored === 'dark' : prefersDark;
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) {
+          /* localStorage blocked — fall back to the light theme. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- The rendered app replaces the contents of this element at build time,
+         so the page is painted from the document rather than after the bundle
+         downloads. The placeholder is an element rather than a comment
+         because Vite strips HTML comments in development builds. -->
+    <div id="root"><div id="ssr-outlet"></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -24,7 +24,7 @@ await page.waitForTimeout(1200);
 const metrics = await page.evaluate(() => {
   const nav = performance.getEntriesByType('navigation')[0];
   const paints = Object.fromEntries(
-    performance.getEntriesByType('paint').map((p) => [p.name, Math.round(p.startTime)])
+    performance.getEntriesByType('paint').map((p) => [p.name, Math.round(p.startTime)]),
   );
   return {
     domContentLoaded: Math.round(nav.domContentLoadedEventEnd),
@@ -52,14 +52,20 @@ console.log(`  load                   ${metrics.loadEvent}`);
 
 console.log('\n=== requests by type ===');
 for (const [type, v] of Object.entries(byType).sort((a, b) => b[1].bytes - a[1].bytes)) {
-  console.log(`  ${type.padEnd(12)} ${String(v.count).padStart(3)} req  ${(v.bytes / 1024).toFixed(1).padStart(9)} KB`);
+  console.log(
+    `  ${type.padEnd(12)} ${String(v.count).padStart(3)} req  ${(v.bytes / 1024).toFixed(1).padStart(9)} KB`,
+  );
 }
-console.log(`  ${'TOTAL'.padEnd(12)} ${String(requests.length).padStart(3)} req  ${(total / 1024).toFixed(1).padStart(9)} KB`);
+console.log(
+  `  ${'TOTAL'.padEnd(12)} ${String(requests.length).padStart(3)} req  ${(total / 1024).toFixed(1).padStart(9)} KB`,
+);
 
 console.log('\n=== all requests ===');
 for (const r of requests.sort((a, b) => b.size - a.size)) {
   const path = r.url.replace(BASE, '/').replace(/^https?:\/\/[^/]+/, '');
-  console.log(`  ${(r.size / 1024).toFixed(1).padStart(8)} KB  ${r.type.padEnd(10)} ${r.status}  ${path.slice(0, 70)}`);
+  console.log(
+    `  ${(r.size / 1024).toFixed(1).padStart(8)} KB  ${r.type.padEnd(10)} ${r.status}  ${path.slice(0, 70)}`,
+  );
 }
 
 // How much JS is actually shipped?
@@ -68,11 +74,13 @@ const scripts = await page.evaluate(() =>
     src: s.src || '(inline)',
     type: s.type,
     bytes: s.src ? 0 : s.textContent.length,
-  }))
+  })),
 );
 console.log('\n=== scripts ===');
 for (const s of scripts) {
-  console.log(`  ${s.src.startsWith('(inline)') ? `${s.bytes} bytes inline` : s.src}  type="${s.type}"`);
+  console.log(
+    `  ${s.src.startsWith('(inline)') ? `${s.bytes} bytes inline` : s.src}  type="${s.type}"`,
+  );
 }
 
 await browser.close();

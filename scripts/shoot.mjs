@@ -29,7 +29,7 @@ for (const s of shots) {
   });
   page.on('pageerror', (e) => errors.push(`[${s.name}] pageerror: ${e.message}`));
   page.on('requestfailed', (r) =>
-    errors.push(`[${s.name}] failed: ${r.url()} ${r.failure()?.errorText}`)
+    errors.push(`[${s.name}] failed: ${r.url()} ${r.failure()?.errorText}`),
   );
 
   await page.goto(BASE, { waitUntil: 'networkidle' });

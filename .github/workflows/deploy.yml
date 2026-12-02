@@ -1,8 +1,11 @@
 # Build the portfolio and publish it to GitHub Pages.
 #
 # Every push to the default branch rebuilds the site and deploys the
-# contents of dist/ to the gh-pages branch. The site is a plain static
+# contents of dist/ to GitHub Pages. The site is a plain static
 # build, so there is nothing to run on the server.
+#
+# The repository is a project site, so the site is served from
+# https://yamin-2001.github.io/portfolio/ — BASE carries that path.
 
 name: Deploy to GitHub Pages
 
@@ -43,6 +46,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          SITE: https://yamin-2001.github.io
+          BASE: /portfolio/
 
       - name: Upload the build
         uses: actions/upload-pages-artifact@v3

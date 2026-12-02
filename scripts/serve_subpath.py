@@ -3,7 +3,7 @@
 
 GitHub Pages serves a repo called "portfolio" from
 https://yamin-2001.github.io/portfolio/ — the built files live under a
-sub-path, not at the root. `astro preview` always serves from the root,
+sub-path, not at the root. `vite preview` always serves from the root,
 so it cannot catch a path that is wrong under a sub-path.
 
 This checks that every asset the built page references actually resolves
@@ -79,7 +79,7 @@ def check_offline():
             print(f"  FAIL {p}  (not found at {os.path.relpath(target, DIST)})")
             bad.append(p)
 
-    for name in ("robots.txt", "sitemap-0.xml", "sitemap-index.xml"):
+    for name in ("robots.txt", "sitemap.xml"):
         rel = name
         target = os.path.join(DIST, rel)
         if os.path.exists(target):
@@ -116,7 +116,7 @@ def check_served():
                 print(f"  FAIL {p}  {e}")
                 bad.append(p)
 
-        for name in ("robots.txt", "sitemap-0.xml", "sitemap-index.xml"):
+        for name in ("robots.txt", "sitemap.xml"):
             url = f"http://127.0.0.1:{PORT}{SUBPATH}/{name}"
             try:
                 with urllib.request.urlopen(url) as r:

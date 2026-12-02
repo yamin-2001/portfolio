@@ -1,0 +1,116 @@
+import { useState } from 'react';
+import { DiagramEdge } from './DiagramEdge';
+import { DiagramNode } from './DiagramNode';
+import type { DiagramSpec } from './types';
+
+type Props = {
+  spec: DiagramSpec;
+  /** Whether the animation is running. */
+  animate: boolean;
+};
+
+/**
+ * Render a diagram spec as an SVG.
+ *
+ * The diagram is a live SVG rather than an image, so it is theme-aware, it
+ * scales to any width, and it is a few kilobytes instead of a few hundred
+ * kilobytes. Hovering or focusing a node lights the edges connected to it
+ * and dims the rest.
+ */
+export function ArchitectureDiagram({ spec, animate }: Props) {
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  const byId = new Map(spec.nodes.map((n) => [n.id, n]));
+  const focused = hovered !== null;
+
+  /** Is this edge connected to the hovered node? */
+  const isLit = (edge: { from: string; to: string }) =>
+    hovered !== null && (edge.from === hovered || edge.to === hovered);
+
+  return (
+    <svg
+      viewBox={spec.viewBox}
+      className={`h-full w-full ${focused ? 'diagram-focused' : ''}`}
+      role="presentation"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      {/* The title block. */}
+      <text className="diagram-title" x={16} y={22}>
+        {spec.title}
+      </text>
+      <text className="diagram-node-sub" x={16} y={36}>
+        {spec.subtitle}
+      </text>
+
+      {/* The legend. */}
+      <g transform={`translate(${spec.width - 250}, 18)`}>
+        {spec.legend.map((item, i) => {
+          const colors: Record<string, string> = {
+            service: 'var(--diagram-cyan)',
+            queue: 'var(--diagram-violet)',
+            store: 'var(--diagram-amber)',
+            client: 'var(--diagram-dim)',
+            external: 'var(--diagram-violet)',
+          };
+          return (
+            <g key={item.label} transform={`translate(${i * 84}, 0)`}>
+              <rect
+                x={0}
+                y={-7}
+                width={14}
+                height={4}
+                rx={1}
+                fill={colors[item.kind] ?? 'var(--diagram-dim)'}
+              />
+              <text className="diagram-legend-label" x={20} y={-2}>
+                {item.label}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+
+      {/* The connectors, under the boxes. */}
+      <g>
+        {spec.edges.map((edge) => {
+          const from = byId.get(edge.from);
+          const to = byId.get(edge.to);
+          if (!from || !to) return null;
+          return (
+            <DiagramEdge
+              key={`${edge.from}-${edge.to}`}
+              edge={edge}
+              from={from}
+              to={to}
+              lit={isLit(edge)}
+              animate={animate}
+            />
+          );
+        })}
+      </g>
+
+      {/* The boxes. */}
+      <g>
+        {spec.nodes.map((node, i) => (
+          <DiagramNode
+            key={node.id}
+            node={node}
+            active={hovered === node.id}
+            delay={i * 60}
+            onHover={setHovered}
+          />
+        ))}
+      </g>
+
+      {/* The footer. */}
+      <text
+        className="diagram-legend-label"
+        x={spec.width / 2}
+        y={spec.height - 14}
+        textAnchor="middle"
+      >
+        {spec.footer}
+      </text>
+    </svg>
+  );
+}

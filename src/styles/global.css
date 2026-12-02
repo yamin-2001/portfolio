@@ -1,74 +1,155 @@
 @import 'tailwindcss';
 
+/* daisyUI is used for its theme variables only. The component library itself
+   is excluded in full: the site draws its own buttons, cards and menus, so
+   every daisyUI component rule shipped ~40 KB of unused CSS into the
+   render-blocking stylesheet. The theme variables come from the separate
+   `daisyui/theme` plugin below, which is unaffected by this list. */
+@plugin 'daisyui' {
+  themes: false;
+  exclude:
+    alert, avatar, badge, breadcrumbs, button, calendar, card, carousel, chat, checkbox, collapse,
+    countdown, diff, divider, dock, drawer, dropdown, fab, fieldset, fileinput, filter, footer,
+    hero, hover3d, hovergallery, indicator, input, kbd, label, link, list, loading, mask, megamenu,
+    menu, mockup, modal, navbar, otp, progress, radialprogress, radio, range, rating, select,
+    skeleton, stack, stat, status, steps, swap, tab, table, textarea, textrotate, timeline, toast,
+    toggle, tooltip, validator;
+}
+
 /* ------------------------------------------------------------------ theme --
-   The accent colours are lifted from the architecture diagrams so the site
-   and the diagrams read as one system.
+   daisyUI 5 reads its theme from CSS custom properties on the theme root.
+   Two sets are defined: `light` and `dark`, toggled by the `.dark` class on
+   <html>.
+
+   The palette is warm paper rather than pure white — the accent colours are
+   lifted from the architecture diagrams, so the site and the diagrams read as
+   one system.
    -------------------------------------------------------------------------- */
 
-@custom-variant dark (&:where(.dark, .dark *));
+@plugin 'daisyui/theme' {
+  name: 'light';
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #fffefb;
+  --color-base-200: #f6f5f2;
+  --color-base-300: #eceae4;
+  --color-base-content: #14171c;
+
+  --color-primary: #0b7f96;
+  --color-primary-content: #ffffff;
+  --color-secondary: #6b4fbf;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0b7f96;
+  --color-accent-content: #ffffff;
+  --color-neutral: #14171c;
+  --color-neutral-content: #f6f5f2;
+
+  --color-info: #0b7f96;
+  --color-info-content: #ffffff;
+  --color-success: #1a7f4b;
+  --color-success-content: #ffffff;
+  --color-warning: #9a6a09;
+  --color-warning-content: #ffffff;
+  --color-error: #b3261e;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'dark';
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #151a21;
+  --color-base-200: #0f1216;
+  --color-base-300: #0b0e12;
+  --color-base-content: #eef1f6;
+
+  --color-primary: #38dcf5;
+  --color-primary-content: #06121a;
+  --color-secondary: #c0aaff;
+  --color-secondary-content: #14171c;
+  --color-accent: #38dcf5;
+  --color-accent-content: #06121a;
+  --color-neutral: #eef1f6;
+  --color-neutral-content: #0f1216;
+
+  --color-info: #38dcf5;
+  --color-info-content: #06121a;
+  --color-success: #4ade80;
+  --color-success-content: #06121a;
+  --color-warning: #fbc668;
+  --color-warning-content: #1a1206;
+  --color-error: #f87171;
+  --color-error-content: #1a0a0a;
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* --------------------------------------------------------------- palette --
+   The three project accents, kept as raw tokens so a card can switch its
+   accent without the theme changing with it.
+   -------------------------------------------------------------------------- */
+
+@theme inline {
+  --color-cyan: var(--palette-cyan);
+  --color-violet: var(--palette-violet);
+  --color-amber: var(--palette-amber);
+  --color-ink: var(--palette-ink);
+
+  --font-display:
+    'Fraunces', 'Fraunces Fallback', 'Iowan Old Style', Georgia, ui-serif, 'Times New Roman', serif;
+  --font-sans:
+    'Inter Tight', 'Inter Tight Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* The type scale. Every size is a clamp so the line height holds from a
+     phone to a wide desktop. */
+  --text-display: clamp(2.75rem, 1.5rem + 4vw, 5.5rem);
+  --text-h2: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
+  --text-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  --text-meta: 0.75rem;
+}
 
 :root {
-  --bg: #f7f8fa;
-  --bg-elev: #ffffff;
-  --bg-sunken: #eef0f4;
-  --border: #dfe3ea;
-  --border-strong: #c6ccd6;
-  --text: #14171c;
-  --text-muted: #5b6472;
-  /* Clears 4.5:1 against --bg, --bg-elev and --bg-sunken alike. */
-  --text-faint: #666975;
-
-  --cyan: #0b7f96;
-  --violet: #6b4fbf;
-  --amber: #9a6a09;
-  --accent: var(--cyan);
-  /* Darker than --cyan so text on the accent fill clears 4.5:1. */
-  --accent-on: #ffffff;
-
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.12);
-  --shadow-lg: 0 2px 4px rgb(16 24 40 / 0.05), 0 20px 44px -16px rgb(16 24 40 / 0.2);
+  --palette-cyan: #0b7f96;
+  --palette-violet: #6b4fbf;
+  --palette-amber: #9a6a09;
+  --palette-ink: #b3261e;
+  --line: #e2e0d9;
+  --line-strong: #cdc9be;
+  --text-muted: #57544c;
+  --text-faint: #6b675d;
 }
 
 .dark {
-  --bg: #12161d;
-  --bg-elev: #181e28;
-  --bg-sunken: #0e1218;
-  --border: #262d38;
-  --border-strong: #39424f;
-  --text: #eef1f6;
-  --text-muted: #9aa5b4;
-  --text-faint: #7d8797;
-
-  --cyan: #38dcf5;
-  --violet: #c0aaff;
-  --amber: #fbc668;
-  --accent: var(--cyan);
-  --accent-on: #06121a;
-
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -16px rgb(0 0 0 / 0.65);
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-elev: var(--bg-elev);
-  --color-sunken: var(--bg-sunken);
-  --color-line: var(--border);
-  --color-line-strong: var(--border-strong);
-  --color-ink: var(--text);
-  --color-muted: var(--text-muted);
-  --color-faint: var(--text-faint);
-  --color-cyan: var(--cyan);
-  --color-violet: var(--violet);
-  --color-amber: var(--amber);
-  --color-accent: var(--accent);
-  --color-accent-on: var(--accent-on);
-  --font-sans:
-    'Inter var', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono:
-    ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas,
-    'Liberation Mono', monospace;
+  --palette-cyan: #38dcf5;
+  --palette-violet: #c0aaff;
+  --palette-amber: #fbc668;
+  --palette-ink: #ff8a80;
+  --line: #232a33;
+  --line-strong: #36404c;
+  --text-muted: #a2a8b2;
+  --text-faint: #868d98;
 }
 
 /* --------------------------------------------------------------- base ----- */
@@ -94,28 +175,65 @@
   }
 
   body {
-    background-color: var(--bg);
-    color: var(--text);
+    background-color: var(--color-base-200);
+    color: var(--color-base-content);
     font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv02', 'cv03', 'cv04';
+  }
+
+  /* Metric-matched fallbacks for the two web fonts.
+     The lead paragraph under the headline is the largest contentful paint,
+     and with `font-display: swap` it would otherwise be painted twice —
+     once in a fallback face and again when the web font arrives. The second
+     paint is the one LCP records, so the swap has to land on the same
+     pixels. Adjusting the fallback's ascent, descent and line gap to match
+     means it does, and the page does not shift either. */
+  @font-face {
+    font-family: 'Fraunces Fallback';
+    src: local('Georgia'), local('Times New Roman'), local('DejaVu Serif');
+    size-adjust: 96%;
+    ascent-override: 92%;
+    descent-override: 24%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'Inter Tight Fallback';
+    src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+    size-adjust: 99%;
+    ascent-override: 96%;
+    descent-override: 24%;
+    line-gap-override: 0%;
+  }
+
+  /* Paper grain. A fixed, non-interactive turbulence layer over the whole
+     page — it keeps large flat areas from looking like a blank canvas. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    background-color: color-mix(in srgb, var(--palette-ink) 22%, transparent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--palette-ink);
     outline-offset: 3px;
-    border-radius: 3px;
+    border-radius: 1px;
   }
 
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -127,20 +245,81 @@
 /* ------------------------------------------------------------ components -- */
 
 @layer components {
-  .wrap {
-    width: 100%;
-    max-width: 68rem;
-    margin-inline: auto;
+  /* The theme toggle's icon.
+     Both icons are rendered and CSS picks one from the `.dark` class on
+     <html>. The server has no way to know the reader's stored preference, so
+     it can only ever emit one of them — rendering both and letting the
+     stylesheet choose is what keeps the server markup and the hydrated
+     markup identical, and it means the correct icon is on screen from the
+     first paint rather than after the bundle arrives. */
+  .theme-icon-sun {
+    display: none;
+  }
+
+  .dark .theme-icon-sun {
+    display: block;
+  }
+
+  .dark .theme-icon-moon {
+    display: none;
+  }
+
+  /* The 12-column shell every section sits in. */
+  .grid-shell {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
     padding-inline: 1.25rem;
   }
 
   @media (min-width: 768px) {
-    .wrap {
+    .grid-shell {
       padding-inline: 2rem;
     }
   }
 
-  /* Small caps label above each section title. */
+  @media (min-width: 1280px) {
+    .grid-shell {
+      max-width: 80rem;
+      margin-inline: auto;
+      column-gap: 2rem;
+    }
+  }
+
+  /* A section is a rail: a narrow marginal column for the number and label,
+     and the content beside it. The label sticks while the section scrolls.
+
+     The rail spans the whole shell, so it sits in a single column of the
+     12-column grid rather than being squeezed into the first one. */
+  .rail {
+    display: grid;
+    row-gap: 2rem;
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .rail {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+
+    .rail-label {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+
+  /* The section number in the rail. */
+  .rail-number {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--palette-ink);
+  }
+
+  /* Small caps label. Used sparingly — one per section, in the rail. */
   .eyebrow {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
@@ -149,47 +328,242 @@
     color: var(--text-faint);
   }
 
-  .card {
-    background-color: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 0.875rem;
-    box-shadow: var(--shadow);
+  /* Muted body copy. */
+  .text-muted {
+    color: var(--text-muted);
   }
 
-  .chip {
+  .text-faint {
+    color: var(--text-faint);
+  }
+
+  /* Hairline rules that match the theme in both light and dark. */
+  .hairline {
+    border-color: var(--line);
+  }
+
+  .hairline-strong {
+    border-color: var(--line-strong);
+  }
+
+  .surface {
+    background-color: var(--color-base-100);
+    border: 1px solid var(--line);
+  }
+
+  .surface-sunken {
+    background-color: var(--color-base-300);
+  }
+
+  /* An underline that draws itself in from the left. */
+  .link-underline {
+    position: relative;
+    text-decoration: none;
+  }
+
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* A square-cornered action. Not a daisyUI button — the site is built from
+     rules and type, not from filled pills. */
+  .action {
     display: inline-flex;
     align-items: center;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1.4;
-    padding: 0.1875rem 0.5rem;
-    border-radius: 0.375rem;
-    border: 1px solid var(--border);
-    background-color: var(--bg-sunken);
-    color: var(--text-muted);
-    white-space: nowrap;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
   }
 
-  .link {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent);
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  .action-primary {
+    background-color: var(--color-base-content);
+    color: var(--color-base-100);
   }
 
-  .link:hover {
-    text-decoration-color: var(--accent);
+  .action-primary:hover {
+    background-color: color-mix(in srgb, var(--color-base-content) 84%, var(--palette-ink));
+  }
+
+  .action-ghost {
+    border-color: var(--line-strong);
+    color: var(--color-base-content);
+  }
+
+  .action-ghost:hover {
+    border-color: var(--color-base-content);
   }
 
   /* Accent variants for project cards. */
   .accent-cyan {
-    --accent: var(--cyan);
+    --accent: var(--palette-cyan);
   }
   .accent-violet {
-    --accent: var(--violet);
+    --accent: var(--palette-violet);
   }
   .accent-amber {
-    --accent: var(--amber);
+    --accent: var(--palette-amber);
+  }
+}
+
+/* --------------------------------------------------------------- diagram --
+   The live architecture diagrams. They sit on a dark instrument panel in both
+   themes, which is what lets the poster hand over to the SVG without a flash.
+   -------------------------------------------------------------------------- */
+
+.diagram-panel {
+  --diagram-bg: #0e1218;
+  --diagram-fg: #e6ebf2;
+  --diagram-dim: #8b95a5;
+  --diagram-line: #2b3542;
+  --diagram-cyan: #38dcf5;
+  --diagram-violet: #c0aaff;
+  --diagram-amber: #fbc668;
+
+  background-color: var(--diagram-bg);
+  color: var(--diagram-fg);
+}
+
+.diagram-node-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--diagram-fg);
+}
+
+.diagram-node-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--diagram-dim);
+}
+
+.diagram-edge {
+  fill: none;
+  stroke: var(--diagram-line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.diagram-edge-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  fill: var(--diagram-dim);
+}
+
+/* The travelling dash that shows the request flow. */
+.edge-trace {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 260;
+  animation: trace 2.6s linear infinite;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 266;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Nodes arrive in sequence. */
+.diagram-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hovering a node lights its edges and dims everything else. */
+.diagram-node {
+  transition: opacity 200ms ease;
+}
+
+.diagram-focused .diagram-node {
+  opacity: 0.32;
+}
+
+.diagram-focused .diagram-node[data-active='true'] {
+  opacity: 1;
+}
+
+.diagram-edge {
+  transition:
+    opacity 200ms ease,
+    stroke 200ms ease;
+}
+
+.diagram-focused .diagram-edge {
+  opacity: 0.25;
+}
+
+.diagram-focused .diagram-edge[data-lit='true'] {
+  opacity: 1;
+  stroke: var(--diagram-cyan);
+}
+
+.diagram-legend-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  fill: var(--diagram-dim);
+}
+
+.diagram-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--diagram-dim);
+}
+
+/* Reduced motion: the trace is hidden outright rather than frozen
+   mid-path, and the nodes are simply shown. */
+@media (prefers-reduced-motion: reduce) {
+  .edge-trace {
+    display: none;
+  }
+
+  .diagram-node {
+    animation: none;
+    opacity: 1;
+  }
+
+  .diagram-focused .diagram-node,
+  .diagram-focused .diagram-edge {
+    opacity: 1;
   }
 }

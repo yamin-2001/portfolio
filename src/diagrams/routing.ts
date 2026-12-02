@@ -1,0 +1,27 @@
+import type { DiagramNode } from './types';
+
+/**
+ * Route an edge as an orthogonal polyline.
+ *
+ * The elbow shape is what an engineer expects from a system diagram: out of
+ * the right-hand side of the source, across, then into the left-hand side of
+ * the target. It is also the cheapest way to draw a connector that never
+ * crosses a box.
+ */
+export function routeEdge(from: DiagramNode, to: DiagramNode): string {
+  const x1 = from.x + from.w;
+  const y1 = from.y + from.h / 2;
+  const x2 = to.x;
+  const y2 = to.y + to.h / 2;
+
+  // When the target sits to the left of the source — which happens for the
+  // back-links in the event path — the elbow has to go out to the right
+  // first, then back across.
+  if (x2 <= x1) {
+    const out = x1 + 26;
+    return `M ${x1} ${y1} H ${out} V ${y2} H ${x2}`;
+  }
+
+  const mx = (x1 + x2) / 2;
+  return `M ${x1} ${y1} H ${mx} V ${y2} H ${x2}`;
+}

@@ -3,10 +3,7 @@
 // not representative of what a visitor sees).
 import { launch } from './browser.mjs';
 
-const URLS = [
-  'https://codeforces.com/profile/Yamin_',
-  'https://leetcode.com/u/yamin200185',
-];
+const URLS = ['https://codeforces.com/profile/Yamin_', 'https://leetcode.com/u/yamin200185'];
 
 const browser = await launch();
 const ctx = await browser.newContext({

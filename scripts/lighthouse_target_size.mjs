@@ -20,10 +20,16 @@ try {
       settings: {
         formFactor: 'mobile',
         onlyCategories: ['accessibility'],
-        screenEmulation: { mobile: true, width: 390, height: 844, deviceScaleFactor: 2, disabled: false },
+        screenEmulation: {
+          mobile: true,
+          width: 390,
+          height: 844,
+          deviceScaleFactor: 2,
+          disabled: false,
+        },
         throttlingMethod: 'simulate',
       },
-    }
+    },
   );
 
   const audits = runner.lhr.audits;
