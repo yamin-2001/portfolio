@@ -42,8 +42,10 @@ export function ArchitectureDiagram({ spec, animate }: Props) {
         {spec.subtitle}
       </text>
 
-      {/* The legend. */}
-      <g transform={`translate(${spec.width - 250}, 18)`}>
+      {/* The legend. The stride has to clear the longest label — 'async /
+          event' at 9px mono is about 70 units wide — or the next swatch is
+          drawn on top of it. */}
+      <g transform={`translate(${spec.width - 290}, 18)`}>
         {spec.legend.map((item, i) => {
           const colors: Record<string, string> = {
             service: 'var(--diagram-cyan)',
@@ -53,7 +55,7 @@ export function ArchitectureDiagram({ spec, animate }: Props) {
             external: 'var(--diagram-violet)',
           };
           return (
-            <g key={item.label} transform={`translate(${i * 84}, 0)`}>
+            <g key={item.label} transform={`translate(${i * 98}, 0)`}>
               <rect
                 x={0}
                 y={-7}

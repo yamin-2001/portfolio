@@ -11,6 +11,12 @@ src/**/*.js
 # dependencies
 node_modules/
 
+# local tooling binaries
+.bin/
+
+# reference material kept next to the source, not part of the site
+Web_Design_Guide_Vibe_Coder.pdf
+
 # logs
 npm-debug.log*
 yarn-debug.log*

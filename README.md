@@ -64,6 +64,25 @@ work.
 | `.eyebrow`        | Small-caps mono label, one per section                                            |
 | `.measure`        | A 62-character measure for body copy                                              |
 
+**Motion.** Four small moves, all of them CSS and all of them switched off under
+`prefers-reduced-motion`:
+
+| Piece            | What it is                                                                     |
+| :--------------- | :----------------------------------------------------------------------------- |
+| `.reveal`        | Fades and lifts its children into place the first time they reach the viewport |
+| `.hero-line`     | Each line of the name rises out of its own mask, one after the other           |
+| `.progress-rule` | A 1px rule along the header's bottom edge, scaled by reading progress          |
+| `.burger`        | Three rules that fold into an X when the mobile menu opens                     |
+
+The hidden state of `.reveal` is scoped to `.js`, a class the pre-paint script in `index.html` adds
+to `<html>`. A page whose bundle never arrives still shows everything — the markup is
+server-rendered and is meant to stand on its own. The progress rule is drawn from a CSS custom
+property that `useScrollProgress` updates on `requestAnimationFrame`, so scrolling only ever
+touches `transform`.
+
+The header starts transparent, so the hero is not boxed in at the top of the page, and takes a
+frosted background once the reader has scrolled past it.
+
 **Type.** Three self-hosted variable fonts, in `public/fonts/`:
 
 | Face           | Use                   | File                         |
@@ -89,8 +108,8 @@ the diagrams read as one system. `src/styles/global.css` holds the whole palette
 
 ## The architecture diagrams
 
-Two projects get a diagram: **banking-microservices** and **testimonial-platform**. The other
-three are compact index entries.
+Three projects get a diagram: **banking-microservices**, **testimonial-platform** and
+**ekyc-platform**. The other three are compact index entries.
 
 The diagrams are **live animated SVG**, drawn from a spec and themed with CSS variables — so they
 recolour with the theme, scale to any width, and cost about 10 KB instead of 568 KB.
@@ -98,7 +117,7 @@ recolour with the theme, scale to any width, and cost about 10 KB instead of 568
 ```
 src/diagrams/
 ├── types.ts               # DiagramSpec, DiagramNode, DiagramEdge
-├── specs.ts               # the two specs — the data
+├── specs.ts               # the three specs — the data
 ├── ArchitectureDiagram.tsx # renders a spec
 ├── DiagramNode.tsx        # one node
 ├── DiagramEdge.tsx        # one edge and its travelling trace
@@ -106,10 +125,10 @@ src/diagrams/
 ```
 
 Each spec has a fixed `viewBox` with explicit coordinates, so the drawing is predictable rather
-than the output of a layout algorithm. The two specs use **different grammars** on purpose —
+than the output of a layout algorithm. The three specs use **different grammars** on purpose —
 banking is a wide fan-out with the Kafka→Saga path dropping below the main axis, testimonial is
-a layered stack with the third-party services underneath — so the page does not look like one
-drawing twice.
+a layered stack with the third-party services underneath, eKYC is a four-column staged pipeline —
+so the page does not look like one drawing three times.
 
 Three CSS-driven layers make it move:
 
@@ -205,9 +224,10 @@ python3 scripts/fix_gif_delays.py --delay 80       # a different frame delay
 python3 scripts/fix_gif_delays.py --colors 128      # a larger palette
 ```
 
-Pillow's GIF writer takes the delay in centiseconds, so a 60 ms delay is written as `600`. The
-frames are quantised to 64 colours first, which is visually identical for these flat-colour
-diagrams and keeps the files small.
+Pillow's GIF writer takes `duration` in milliseconds and divides by ten itself before writing the
+16-bit centisecond field, so `--delay 60` is passed straight through. The frames are quantised to
+64 colours first, which is visually identical for these flat-colour diagrams and keeps the files
+small.
 
 ### Other sections
 
@@ -218,6 +238,11 @@ diagrams and keeps the files small.
 | Skills                                         | `src/data/site.ts` → `skillGroups`                                               |
 | Contact links                                  | `src/data/site.ts` → `profile.links`                                             |
 | Header navigation                              | `src/data/site.ts` → `nav`                                                       |
+| Endorsement                                    | `src/data/site.ts` → `endorsements`                                              |
+
+`endorsements` ships **empty**, and `Endorsements` renders nothing at all while it is empty rather
+than showing a placeholder that could be mistaken for a real quote. Append an entry with the words
+exactly as they were said and the section appears between Skills and Contact.
 
 ---
 
@@ -227,7 +252,7 @@ diagrams and keeps the files small.
 portfolio/
 ├── public/
 │   ├── cv/CV.pdf              # the downloadable CV
-│   ├── diagrams/              # <slug>.gif + <slug>-poster.png, for the two featured projects
+│   ├── diagrams/              # <slug>.gif + <slug>-poster.png, for the three featured projects
 │   ├── fonts/                 # the three self-hosted variable fonts
 │   ├── og.png                 # Open Graph image (1200x630)
 │   ├── favicon.svg / .ico
@@ -253,7 +278,7 @@ portfolio/
 │   │   ├── projects.ts        # <- the projects
 │   │   └── site.ts            # <- everything else
 │   ├── diagrams/              # the live SVG diagram specs and renderer
-│   ├── hooks/                 # useTheme, useInView, useActiveSection
+│   ├── hooks/                 # useTheme, useInView, useActiveSection, useScrollProgress
 │   ├── lib/paths.ts           # publicPath() — assets in public/, base-aware
 │   ├── styles/global.css      # Tailwind v4 + the daisyUI theme + the design system
 │   ├── test/                  # Vitest setup and tests
@@ -433,7 +458,7 @@ the peak rating and the problem count, that the LeetCode card and the current ra
 that the live diagram renders over its poster.
 
 `src/test/diagrams.test.ts` covers the specs — every edge points at a real node, every node sits
-inside the viewBox, no two nodes overlap, and the two featured projects are exactly the two the
+inside the viewBox, no two nodes overlap, and the three featured projects are exactly the three the
 page expects.
 
 The browser-driven checks in `scripts/` cover what a unit test cannot: real layout, real

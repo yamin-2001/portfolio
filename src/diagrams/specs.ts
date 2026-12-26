@@ -354,25 +354,25 @@ export const testimonialSpec: DiagramSpec = {
     },
     {
       id: 'turnstile',
-      label: 'Cloudflare Turnstile',
-      sub: 'bot check',
+      label: 'Turnstile',
+      sub: 'Cloudflare · bot check',
       kind: 'external',
       x: 772,
-      y: 340,
+      y: 302,
       w: 128,
       h: 46,
     },
   ],
   edges: [
     // The actors.
-    { from: 'guest', to: 'next', label: 'GET s/{slug}', kind: 'sync', order: 0 },
+    { from: 'guest', to: 'next', label: 'GET', kind: 'sync', order: 0 },
     { from: 'embed', to: 'next', kind: 'sync', order: 1 },
     { from: 'owner', to: 'next', label: 'session', kind: 'sync', order: 2 },
     { from: 'embed', to: 'embedjs', kind: 'sync', order: 3 },
 
     // The web tier to the API.
     { from: 'next', to: 'api', label: '/api', kind: 'sync', order: 4 },
-    { from: 'embedjs', to: 'api', label: '/api/public/embed', kind: 'sync', order: 5 },
+    { from: 'embedjs', to: 'api', label: 'embed', kind: 'sync', order: 5 },
 
     // The API to the modules.
     { from: 'api', to: 'auth', kind: 'sync', order: 6 },
@@ -384,15 +384,270 @@ export const testimonialSpec: DiagramSpec = {
     { from: 'spaces', to: 'postgres', kind: 'store', order: 10 },
     { from: 'inbox', to: 'postgres', kind: 'store', order: 11 },
     { from: 'billing', to: 'ratelimit', kind: 'store', order: 12 },
-    { from: 'api', to: 'turnstile', kind: 'async', order: 13 },
+    // The bot check is called by the API, not by a module, so the run has to
+    // get past the whole module column to reach it. Left to itself the elbow
+    // drops halfway between the two boxes — the middle of the column — and
+    // the connector is drawn straight over four boxes. Bending inside the
+    // gap to the left of the column, and landing on the row between Billing
+    // and Stripe, is the only route that touches nothing.
+    { from: 'api', to: 'turnstile', kind: 'async', order: 13, bend: 590 },
     { from: 'billing', to: 'stripe', kind: 'async', order: 14 },
     { from: 'api', to: 'smtp', kind: 'async', order: 15 },
+  ],
+};
+
+/**
+ * The eKYC platform, as four stage columns.
+ *
+ * Banking is a fan-out and testimonial is a layered stack with actors on the
+ * left; this one is a **staged pipeline**. Four columns — capture, intake,
+ * verify, decide — and each column's nodes are stacked, because KYC really
+ * does run in stages and each capability consumes what the one before it
+ * produced.
+ *
+ * The column grammar is also the only one this renderer routes cleanly.
+ * `routeEdge` always leaves a node's right-hand side and enters the target's
+ * left-hand side, so:
+ *
+ * - a link **between** columns is a forward edge, and its vertical run sits
+ *   in the empty gap between them;
+ * - a link **within** a column is a back-link, whose elbow is `26` units
+ *   outside the source's right edge, and whose final run sweeps back at the
+ *   target's mid-height. That sweep crosses only the target, because no two
+ *   nodes in a column share a row.
+ *
+ * The gaps are `48` wide rather than the `26` the elbow alone needs, because
+ * a back-link's label is drawn to the right of its elbow and has to clear the
+ * next column: `13` units of offset plus `31` for the longest word.
+ *
+ * The right-hand margin is the same problem seen from the other side, and it
+ * is the reason the last column cannot be as wide as the rest. A back-link in
+ * column four steps out past the canvas edge, so the last column is inset by
+ * `26` more than a plain margin needs — otherwise the whole connector is
+ * clipped off the picture.
+ *
+ * `scripts/` has no geometry check, so the layout is verified by a scratch
+ * script that walks every routed segment against every box.
+ */
+export const ekycSpec: DiagramSpec = {
+  id: 'ekyc',
+  title: 'eKYC Platform',
+  subtitle: 'Java 21 · Spring Boot · React 19 · PostgreSQL · Kafka · AWS Rekognition',
+  viewBox: '0 0 900 520',
+  width: 900,
+  height: 520,
+  legend: [
+    { kind: 'service', label: 'sync / HTTP' },
+    { kind: 'queue', label: 'async / event' },
+    { kind: 'store', label: 'data store' },
+  ],
+  footer:
+    '8 worker capabilities · 14 schemas · 18 Kafka topics + 18 DLT · RLS per schema · 869 backend tests · 60 Playwright E2E',
+  nodes: [
+    // Column 1 — capture. The customer never leaves their own phone.
+    {
+      id: 'customer',
+      label: 'Customer Phone',
+      sub: 'Bangla · resumable',
+      kind: 'client',
+      x: 18,
+      y: 60,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'web',
+      label: 'ekyc-web',
+      sub: 'React 19 · 206 files',
+      kind: 'service',
+      x: 18,
+      y: 134,
+      w: 168,
+      h: 40,
+    },
+
+    // Column 2 — intake. The API writes, and the outbox carries it to Kafka.
+    {
+      id: 'api',
+      label: 'ekyc-api',
+      sub: 'Spring Boot · :8080',
+      kind: 'service',
+      x: 234,
+      y: 60,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'postgres',
+      label: 'PostgreSQL',
+      sub: '14 schemas · RLS',
+      kind: 'store',
+      x: 234,
+      y: 134,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'kafka',
+      label: 'Kafka',
+      sub: '18 topics + 18 DLT',
+      kind: 'queue',
+      x: 234,
+      y: 208,
+      w: 168,
+      h: 40,
+    },
+
+    // Column 3 — verify. The worker's capabilities, in the order they run.
+    {
+      id: 'document',
+      label: 'Document',
+      sub: 'quality gate · KMS',
+      kind: 'service',
+      x: 450,
+      y: 60,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'ocr',
+      label: 'OCR',
+      sub: 'field extraction',
+      kind: 'service',
+      x: 450,
+      y: 134,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'face',
+      label: 'Face',
+      sub: 'liveness · match',
+      kind: 'service',
+      x: 450,
+      y: 208,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'tesseract',
+      label: 'Tesseract OCR',
+      sub: 'Bangla transliteration',
+      kind: 'external',
+      x: 450,
+      y: 282,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'rekognition',
+      label: 'AWS Rekognition',
+      sub: 'liveness · face match',
+      kind: 'external',
+      x: 450,
+      y: 356,
+      w: 168,
+      h: 40,
+    },
+
+    // Column 4 — decide. Risk fans out to the trail, the customer and the bank.
+    {
+      id: 'screening',
+      label: 'Screening',
+      sub: 'PEP · sanctions',
+      kind: 'service',
+      x: 666,
+      y: 60,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'risk',
+      label: 'Risk',
+      sub: 'provisional → final',
+      kind: 'service',
+      x: 666,
+      y: 134,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'audit',
+      label: 'Audit',
+      sub: 'hash-chained trail',
+      kind: 'store',
+      x: 666,
+      y: 208,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'notification',
+      label: 'Notification',
+      sub: 'SES · SMS',
+      kind: 'service',
+      x: 666,
+      y: 282,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'webhook',
+      label: 'Webhook',
+      sub: 'HMAC · 5 retries',
+      kind: 'service',
+      x: 666,
+      y: 356,
+      w: 168,
+      h: 40,
+    },
+    {
+      id: 'bank',
+      label: 'Bank',
+      sub: 'signed verdict',
+      kind: 'external',
+      x: 666,
+      y: 430,
+      w: 168,
+      h: 40,
+    },
+  ],
+  edges: [
+    // Capture, then across to intake.
+    { from: 'customer', to: 'web', label: 'HTTPS', kind: 'sync', order: 0 },
+    { from: 'web', to: 'api', label: '/api', kind: 'sync', order: 1 },
+
+    // Intake: the write, then the outbox hop onto the rail.
+    { from: 'api', to: 'postgres', kind: 'store', order: 2 },
+    { from: 'postgres', to: 'kafka', label: 'outbox', kind: 'async', order: 3 },
+
+    // Onto the worker, and down the verification chain.
+    { from: 'kafka', to: 'document', label: 'consume', kind: 'async', order: 4 },
+    { from: 'document', to: 'ocr', kind: 'sync', order: 5 },
+    { from: 'ocr', to: 'face', kind: 'sync', order: 6 },
+
+    // The providers the verification steps call.
+    { from: 'ocr', to: 'tesseract', kind: 'async', order: 7 },
+    { from: 'face', to: 'rekognition', kind: 'async', order: 8 },
+
+    // Across to the decision, which fans out three ways.
+    { from: 'face', to: 'screening', kind: 'sync', order: 9 },
+    { from: 'screening', to: 'risk', kind: 'sync', order: 10 },
+    { from: 'risk', to: 'audit', kind: 'store', order: 11 },
+    { from: 'risk', to: 'notification', kind: 'async', order: 12 },
+    { from: 'risk', to: 'webhook', kind: 'sync', order: 13 },
+
+    // And the verdict leaves the platform. The label is left off: this edge
+    // is the last back-link in the last column, so its label would be the one
+    // thing sitting in the right-hand margin. The Bank box says as much.
+    { from: 'webhook', to: 'bank', kind: 'async', order: 14 },
   ],
 };
 
 export const specs: Record<string, DiagramSpec> = {
   [bankingSpec.id]: bankingSpec,
   [testimonialSpec.id]: testimonialSpec,
+  [ekycSpec.id]: ekycSpec,
 };
 
 /** Look up a spec by its key. */

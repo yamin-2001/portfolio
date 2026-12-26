@@ -11,9 +11,15 @@ export function Hero() {
           <p className="eyebrow">Portfolio</p>
 
           <h1 className="mt-5 font-display text-display leading-[0.95] font-normal tracking-[-0.03em]">
-            Md. Ashabul
-            <br />
-            Yamin
+            {/* Each line rises out of its own mask, one after the other. The
+                lines are separate elements rather than a <br /> so that the
+                mask has something to clip. */}
+            <span className="hero-line">
+              <span>Md. Ashabul</span>
+            </span>
+            <span className="hero-line">
+              <span>Yamin</span>
+            </span>
           </h1>
 
           <p className="mt-7 max-w-xl text-lead leading-relaxed text-muted">

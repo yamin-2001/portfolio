@@ -87,10 +87,11 @@ describe('projects', () => {
     }
   });
 
-  it('has exactly two diagram projects, with banking first', () => {
+  it('has exactly three diagram projects, with banking first', () => {
     expect(projects.filter((p) => p.diagram).map((p) => p.slug)).toEqual([
       'banking-microservices',
       'testimonial-platform',
+      'ekyc-platform',
     ]);
     expect(projects[0]!.slug).toBe('banking-microservices');
   });

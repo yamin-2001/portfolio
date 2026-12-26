@@ -6,6 +6,7 @@ import { Experience } from './components/Experience';
 import { Projects } from './components/Projects';
 import { Competitive } from './components/Competitive';
 import { Skills } from './components/Skills';
+import { Endorsements } from './components/Endorsements';
 import { Contact } from './components/Contact';
 import { DiagramLightbox, type LightboxContent } from './components/DiagramLightbox';
 import { useTheme } from './hooks/useTheme';
@@ -33,6 +34,7 @@ export default function App() {
         <Projects onOpenDiagram={setLightbox} />
         <Competitive />
         <Skills />
+        <Endorsements />
         <Contact />
       </main>
 

@@ -27,6 +27,11 @@ Pillow composites the stored partial frames onto the canvas as it decodes
 them, so re-saving the decoded frames is enough to flatten them. The frames
 are quantised to 64 colours first, which is visually identical for these
 flat-colour diagrams and keeps the files small.
+
+Pillow's GIF writer takes `duration` in milliseconds and divides by ten itself
+before writing the 16-bit centisecond field. Passing `delay_ms * 10` — as this
+script used to — wrote ten times the delay, so a 60 ms diagram took two
+minutes to loop instead of twelve seconds.
 """
 
 import argparse
@@ -76,15 +81,16 @@ def repair(path, delay_ms, colors=64):
         for frame in frames
     ]
 
-    # Pillow's GIF writer takes the delay in centiseconds (it divides by 10
-    # before writing the 16-bit field), so 60 ms is passed as 600.
+    # Pillow's GIF writer takes the delay in milliseconds and divides by ten
+    # itself before writing the 16-bit centisecond field, so `delay_ms` is
+    # passed straight through.
     out = path + ".tmp"
     frames[0].save(
         out,
         format="GIF",
         save_all=True,
         append_images=frames[1:],
-        duration=delay_ms * 10,
+        duration=delay_ms,
         loop=0,
         disposal=1,
         optimize=True,

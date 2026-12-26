@@ -30,6 +30,14 @@ export type DiagramEdge = {
   label?: string;
   /** How the connection behaves — solid for sync, dashed for async. */
   kind: 'sync' | 'async' | 'store';
+  /**
+   * Where the vertical run of a forward edge sits, in viewBox units.
+   *
+   * Left out, the run goes halfway between the two boxes, which is right
+   * almost always. It is wrong when a third box stands in between: the run
+   * has to be pushed into a gap that is clear of every box instead.
+   */
+  bend?: number;
   /** The stagger of the trace animation, so the flow reads as a sequence. */
   order: number;
 };

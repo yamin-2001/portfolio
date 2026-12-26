@@ -20,6 +20,12 @@ SKIP_HOSTS = {"yamin-2001.github.io"}
 # scripts/check_links_browser.mjs and the Codeforces public API.
 CLOUDFLARE_HOSTS = {"codeforces.com", "leetcode.com"}
 
+# LinkedIn answers every request from a non-browser client with 999 — to HEAD
+# and GET alike — and even a real browser is redirected to a login wall, so
+# there is nothing here that can confirm the profile exists. The URL is
+# checked by hand instead; a 999 is reported as a skip rather than a failure.
+LINKEDIN_STATUS = 999
+
 
 class LinkFinder(HTMLParser):
     def __init__(self):
@@ -51,6 +57,14 @@ def fetch(url, method="HEAD"):
         return f"ERR {type(e).__name__}: {e}", url
 
 
+def check(url):
+    """HEAD the URL, falling back to GET where the host refuses HEAD."""
+    status, final = fetch(url)
+    if status == 405:
+        status, final = fetch(url, method="GET")
+    return status, final
+
+
 def main():
     with open(HTML, encoding="utf-8") as f:
         html = f.read()
@@ -77,11 +91,13 @@ def main():
     print("\n=== external ===")
     failures = []
     for url in externals:
-        status, final = fetch(url)
+        status, final = check(url)
         guarded = any(h in url for h in CLOUDFLARE_HOSTS)
         ok = isinstance(status, int) and status < 400
         if guarded and status == 403:
             mark, ok = "SKIP", True  # bot challenge, verified separately
+        elif status == LINKEDIN_STATUS:
+            mark, ok = "SKIP", True  # 999 to every client, verified by hand
         else:
             mark = "OK " if ok else "FAIL"
         print(f"  {mark} {status} {url}")

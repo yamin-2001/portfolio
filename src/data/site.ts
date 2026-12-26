@@ -25,8 +25,8 @@ export const profile = {
     { label: 'GitHub', href: 'https://github.com/yamin-2001', handle: 'yamin-2001' },
     {
       label: 'LinkedIn',
-      href: 'https://linkedin.com/in/ashabulyamin',
-      handle: 'in/ashabulyamin',
+      href: 'https://www.linkedin.com/in/mdashabulyamin/',
+      handle: 'in/mdashabulyamin',
     },
     { label: 'Codeforces', href: 'https://codeforces.com/profile/Yamin_', handle: 'Yamin_' },
     { label: 'LeetCode', href: 'https://leetcode.com/u/yamin200185', handle: 'yamin200185' },
@@ -169,3 +169,27 @@ export const nav = [
   { href: '#skills', label: 'Skills' },
   { href: '#contact', label: 'Contact' },
 ];
+
+/**
+ * What people who have worked with him say.
+ *
+ * Empty on purpose. A quote on a portfolio is a claim about a real person, so
+ * nothing is written here until the words and the attribution are supplied —
+ * the section renders nothing at all while the array is empty, rather than
+ * showing a placeholder that could be mistaken for a real endorsement.
+ *
+ * To add one, append an entry with the words exactly as they were said:
+ *
+ *   {
+ *     quote: '...',
+ *     name: 'Md. Jahid Hasan',
+ *     role: 'Software Engineer',
+ *     org: '...',
+ *   }
+ */
+export const endorsements: {
+  quote: string;
+  name: string;
+  role: string;
+  org?: string;
+}[] = [];

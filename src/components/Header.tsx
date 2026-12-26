@@ -1,21 +1,39 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Icon } from './Icon';
 import { nav, profile } from '../data/site';
 import { useActiveSection } from '../hooks/useActiveSection';
+import { useScrollProgress } from '../hooks/useScrollProgress';
 
 type Props = {
   onToggleTheme: () => void;
 };
 
+/** How far the reader has to scroll before the header takes its background. */
+const SCROLLED_AT = 24;
+
 /**
  * The sticky site header: brand, section navigation, CV link and the theme
  * toggle. On narrow screens the navigation collapses into a menu.
+ *
+ * The header starts transparent, so the hero is not boxed in at the top of the
+ * page, and takes a frosted background once the reader has scrolled past it.
+ * The reading-progress rule along its bottom edge is drawn from the same
+ * scroll position.
  */
 export function Header({ onToggleTheme }: Props) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const ids = useMemo(() => nav.map((item) => item.href.slice(1)), []);
   const active = useActiveSection(ids);
+  const progress = useScrollProgress();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > SCROLLED_AT);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Close the menu once the viewport grows past the mobile breakpoint.
   useEffect(() => {
@@ -28,7 +46,11 @@ export function Header({ onToggleTheme }: Props) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-base-200/85 backdrop-blur-md supports-[backdrop-filter]:bg-base-200/75">
+    <header
+      className="site-header sticky top-0 z-40"
+      data-scrolled={scrolled ? 'true' : 'false'}
+      style={{ '--scroll-progress': progress } as CSSProperties}
+    >
       <div className="grid-shell flex h-16 items-center justify-between gap-4">
         <a href="#top" className="group flex shrink-0 items-center gap-2.5">
           <span className="font-display text-lg leading-none font-medium tracking-[-0.02em]">
@@ -96,7 +118,13 @@ export function Header({ onToggleTheme }: Props) {
             aria-expanded={open}
             aria-controls="mobile-nav"
           >
-            <Icon name="menu" className="h-4 w-4" />
+            {/* Three rules that fold into an X when the menu is open. The
+                glyph is decorative — the button's label carries the state. */}
+            <span aria-hidden="true" data-open={open ? 'true' : 'false'} className="burger">
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
         </div>
       </div>
@@ -128,6 +156,10 @@ export function Header({ onToggleTheme }: Props) {
           </ul>
         </nav>
       )}
+
+      {/* How far through the page the reader is. Decorative — the same
+          information is the scrollbar. */}
+      <span aria-hidden="true" className="progress-rule" />
     </header>
   );
 }

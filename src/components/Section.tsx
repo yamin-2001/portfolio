@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Reveal } from './Reveal';
 
 type Props = {
   /** The section id — the header navigation links to it. */
@@ -46,7 +47,7 @@ export function Section({
     <section id={id} className={`scroll-mt-24 ${className}`}>
       <div className="grid-shell border-t hairline pt-10">
         <div className="rail">
-          <div className="rail-label">
+          <Reveal className="rail-label">
             <p className="rail-number">{number}</p>
             <p className="mt-1.5 eyebrow">{label}</p>
             {/* Every section has an <h2> so the sub-headings inside it can
@@ -61,7 +62,7 @@ export function Section({
               ) : (
                 <h2 className="sr-only">{label}</h2>
               ))}
-          </div>
+          </Reveal>
 
           {/* The content is the second column of the rail, and it is itself a
               12-column grid — so a child can span columns of the page
@@ -69,8 +70,15 @@ export function Section({
 
               The column gap has to stay small: twelve columns of gaps are
               added up, and a wide gap would push the grid past the
-              viewport on a narrow screen. */}
-          <div className="grid grid-cols-12 gap-x-3 gap-y-8 lg:gap-x-8">{children}</div>
+              viewport on a narrow screen.
+
+              The reveal wraps the grid rather than each child, so a section
+              arrives as one piece. The rail label above is revealed
+              separately, a beat earlier, which is what makes the two read as
+              number-then-content rather than as one block. */}
+          <Reveal className="grid grid-cols-12 gap-x-3 gap-y-8 lg:gap-x-8" delay={90}>
+            {children}
+          </Reveal>
         </div>
       </div>
     </section>

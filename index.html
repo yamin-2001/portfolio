@@ -15,6 +15,12 @@
     <script>
       // Applied before paint so there is no flash of the wrong theme.
       (function () {
+        // Marks the document as scripted. The scroll reveals are only hidden
+        // while this class is present, so a page whose JavaScript never
+        // arrives still shows everything — the markup is server-rendered and
+        // is meant to stand on its own.
+        document.documentElement.classList.add('js');
+
         try {
           var stored = localStorage.getItem('theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

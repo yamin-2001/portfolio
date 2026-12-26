@@ -85,6 +85,36 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: 'ekyc-platform',
+    title: 'eKYC Platform',
+    summary:
+      'Multi-tenant e-KYC for Bangladeshi banks: a bank onboards as configuration, and its customers verify on their own phones.',
+    accent: 'amber',
+    tech: [
+      'Java 21',
+      'Spring Boot',
+      'React 19',
+      'TypeScript',
+      'PostgreSQL',
+      'Apache Kafka',
+      'AWS Rekognition',
+      'Tesseract OCR',
+    ],
+    highlights: [
+      'Own the async worker and the browser app of a five-repository platform — eight capability modules (document, OCR, face, screening, risk, notification, webhook, audit) across 184 Java files, and a React front end of 206 TypeScript files carrying the whole customer journey in Bangla and English.',
+      'Built the parts a bank has to be able to trust: HMAC-SHA256 webhook verdicts signed over the raw bytes with a fixed 1m/5m/30m/2h/12h retry schedule and a dead-letter hop, a hash-chained audit trail, and a screening rule that a list hit routes to human review — barred from auto-rejecting by a database CHECK constraint, with every skip recorded rather than omitted.',
+      'Backed by 869 backend tests including 31 integration suites, 1,017 frontend unit tests and 60 Playwright end-to-end tests, plus a CI check that fails the build when the browser and server capture-quality thresholds drift apart.',
+    ],
+    github: 'https://github.com/Md-Jahid-Hasan-10/ekyc-worker',
+    kind: 'Multi-tenant e-KYC · Java, React',
+    diagram: {
+      alt: 'Animated architecture diagram of the eKYC platform in four columns: a customer phone and React web app capture the journey; an API writes to PostgreSQL and publishes to Kafka through an outbox; the worker verifies documents, OCR and face through Tesseract and AWS Rekognition; and screening and risk fan out to an audit trail, notifications and a signed webhook to the bank.',
+      caption:
+        'Four stages — capture, intake, verify, decide — with the eight worker capabilities and the three ways a verdict leaves the platform.',
+      spec: 'ekyc',
+    },
+  },
+  {
     slug: 'cp-platform',
     title: 'CPLab',
     summary:
