@@ -604,35 +604,35 @@
 
 .diagram-node-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 500;
   fill: var(--diagram-fg);
 }
 
 .diagram-node-sub {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   fill: var(--diagram-dim);
 }
 
 .diagram-edge {
   fill: none;
   stroke: var(--diagram-line);
-  stroke-width: 1.5;
+  stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .diagram-edge-label {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 11px;
   fill: var(--diagram-dim);
 }
 
 /* The travelling dash that shows the request flow. */
 .edge-trace {
   fill: none;
-  stroke-width: 2;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-dasharray: 6 260;
   animation: trace 2.6s linear infinite;
@@ -695,14 +695,32 @@
 
 .diagram-legend-label {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   fill: var(--diagram-dim);
 }
 
 .diagram-title {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--diagram-dim);
+}
+
+/* A labelled region: a set of boxes that belong to ONE process. Drawing an
+   arrow into each of them would claim they are separate services that call
+   each other, which is a different statement. */
+.diagram-group rect {
+  fill: none;
+  stroke: var(--diagram-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+.diagram-group text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   fill: var(--diagram-dim);
 }

@@ -46,12 +46,12 @@ except ImportError:  # pragma: no cover - depends on the environment
     print("Pillow is required: pip install pillow", file=sys.stderr)
     sys.exit(1)
 
-# The diagrams live next to this script's repository root. `public/diagrams`
-# holds the ones the site ships; `docs/diagrams` holds the reference diagrams
-# for the projects that are listed as index entries rather than featured.
+# The reference diagrams live next to this script's repository root, in
+# `docs/diagrams`: the projects that are listed as index entries rather than
+# featured. They are not shipped by the site — the three featured projects
+# draw a live SVG instead, and have no GIF at all.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_GLOBS = [
-    os.path.join(ROOT, "public", "diagrams", "*.gif"),
     os.path.join(ROOT, "docs", "diagrams", "*.gif"),
 ]
 

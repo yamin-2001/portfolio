@@ -1,4 +1,4 @@
-import { BACKLINK_OUT, isBackLink, routeEdge } from './routing';
+import { edgeLabel, edgePath } from './routing';
 import type { DiagramEdge as Edge, DiagramNode } from './types';
 
 type Props = {
@@ -19,15 +19,15 @@ const edgeColor: Record<Edge['kind'], string> = {
 };
 
 export function DiagramEdge({ edge, from, to, lit, animate }: Props) {
-  const d = routeEdge(from, to, edge.bend);
-  const back = isBackLink(from, to);
+  const d = edgePath(from, to, edge);
+  const label = edgeLabel(from, to, edge);
 
   return (
     <g data-edge={`${edge.from}-${edge.to}`} data-lit={lit ? 'true' : 'false'}>
       <path
         className="diagram-edge"
         d={d}
-        strokeDasharray={edge.kind === 'async' ? '4 4' : undefined}
+        strokeDasharray={edge.kind === 'async' ? '5 5' : undefined}
       />
 
       {/* The travelling dash. It rides the same path as the edge, so the two
@@ -42,12 +42,7 @@ export function DiagramEdge({ edge, from, to, lit, animate }: Props) {
       )}
 
       {edge.label && (
-        <text
-          className="diagram-edge-label"
-          x={back ? from.x + from.w + BACKLINK_OUT / 2 : (from.x + from.w + to.x) / 2}
-          y={back ? from.y + from.h / 2 - 7 : from.y + from.h / 2 - 5}
-          textAnchor={back ? 'start' : 'middle'}
-        >
+        <text className="diagram-edge-label" x={label.x} y={label.y} textAnchor={label.anchor}>
           {edge.label}
         </text>
       )}

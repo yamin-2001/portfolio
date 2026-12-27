@@ -4,7 +4,7 @@ import { ArchitectureDiagram } from '../diagrams/ArchitectureDiagram';
 import { getSpec } from '../diagrams/specs';
 
 type Props = {
-  /** Slug used for the diagram filenames. */
+  /** Slug used for the poster filename. */
   slug: string;
   /** Alt text describing the diagram for screen readers. */
   alt: string;
@@ -15,21 +15,21 @@ type Props = {
   /** The key of the diagram spec to render. */
   spec: string;
   /** Opens the diagram in the lightbox when clicked. */
-  onOpen?: (src: string, alt: string, caption: string) => void;
+  onOpen?: (spec: string, alt: string, caption: string) => void;
 };
 
 /**
  * An architecture diagram.
  *
- * Two things are layered here. The poster PNG is the first-paint image: it
- * is small, it is already in the HTML, and it means the figure never shows
- * an empty box. Once the figure scrolls into view, a live SVG is drawn over
- * it — theme-aware, scalable, and animated with the request flow running
- * through it.
+ * Two things are layered here. The poster PNG is the first-paint image: it is
+ * small, it is already in the HTML, and it means the figure never shows an
+ * empty box. Once the figure scrolls into view, a live SVG is drawn over it —
+ * theme-aware, scalable, and animated with the request flow running through
+ * it.
  *
- * The animated GIF is *not* loaded here. It is the lightbox image, fetched
- * only when the visitor opens the lightbox, so the page never pays for a
- * megabyte of GIF until someone asks to see one.
+ * The two are locked to the same box by the spec's own aspect ratio, so the
+ * SVG never letterboxes against the poster underneath it and the hand-over
+ * cannot be seen.
  *
  * The SVG is aria-hidden because the poster carries the alt text; a screen
  * reader should hear the diagram once, not twice. The text underneath spells
@@ -38,7 +38,6 @@ type Props = {
 export function Diagram({ slug, alt, caption, title, spec: specId, onOpen }: Props) {
   const { ref, inView } = useInView<HTMLButtonElement>();
 
-  const gif = publicPath(`diagrams/${slug}.gif`);
   const poster = publicPath(`diagrams/${slug}-poster.png`);
   const spec = getSpec(specId);
 
@@ -47,11 +46,12 @@ export function Diagram({ slug, alt, caption, title, spec: specId, onOpen }: Pro
       <button
         ref={ref}
         type="button"
-        data-diagram={gif}
+        data-diagram={specId}
         data-diagram-alt={alt}
         data-diagram-caption={`${title} — ${caption}`}
         className="group relative block w-full cursor-zoom-in overflow-hidden rounded-[2px] border border-line"
-        onClick={() => onOpen?.(gif, alt, `${title} — ${caption}`)}
+        style={spec ? { aspectRatio: `${spec.width} / ${spec.height}` } : undefined}
+        onClick={() => onOpen?.(specId, alt, `${title} — ${caption}`)}
         aria-label={`Enlarge the ${title} architecture diagram`}
       >
         {/* The poster is first in the DOM so it is the first image a screen
@@ -59,13 +59,12 @@ export function Diagram({ slug, alt, caption, title, spec: specId, onOpen }: Pro
         <img
           src={poster}
           alt={alt}
-          width={1003}
-          height={595}
+          width={spec?.width ?? 1280}
+          height={spec?.height ?? 830}
           loading="lazy"
           decoding="async"
-          data-gif={gif}
           data-poster={poster}
-          className="block w-full"
+          className="block h-full w-full"
         />
 
         {/* The live diagram, drawn over the poster once it is in view. */}

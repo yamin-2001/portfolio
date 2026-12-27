@@ -144,9 +144,18 @@ layered over it once the figure scrolls into view. The SVG is `aria-hidden`, bec
 carries the alt text and a screen reader should hear the diagram once, not twice. A `Diagram as
 text` block underneath spells the same architecture out in words.
 
-**The GIF is fetched only when the lightbox opens.** It is not a lazy-load-on-scroll image any
-more — `npm run check:diagrams` asserts that a full scroll fetches **zero** GIFs and that the
-request appears only after the click.
+**The lightbox draws the same live SVG.** Enlarging a diagram is only worth doing if it gets
+sharper, and a raster image cannot do that: a GIF or a PNG has a fixed number of pixels, so
+scaling it past that number blurs exactly the text and the connector edges the visitor enlarged
+it to read. The SVG has no such limit, it follows the theme, and the request flow keeps moving
+while it is enlarged. `npm run check:diagrams` asserts that the lightbox holds **no** raster
+image at all.
+
+**The whole picture always fits.** The inline figure is locked to the spec's own aspect ratio, so
+the SVG can never letterbox against the poster underneath it. The lightbox is sized from the
+same ratio — as wide as the window allows, or as wide as its height allows, whichever is
+smaller — so a tall diagram shrinks to fit a short window instead of being cut off at the
+bottom.
 
 ### Adding a diagram
 
@@ -178,32 +187,35 @@ Everything about a project lives in one file: `src/data/projects.ts`. Add an ent
 The `diagram` key is what makes a project _featured_. Without it, the project renders as a
 compact index entry and needs no images at all.
 
-For a featured project, write a spec in `src/diagrams/specs.ts` and add the two image files to
+For a featured project, write a spec in `src/diagrams/specs.ts` and add one image to
 `public/diagrams/`:
 
-| File                        | Purpose                                                  |
-| :-------------------------- | :------------------------------------------------------- |
-| `my-new-service.gif`        | The animated diagram, shown in the lightbox.             |
-| `my-new-service-poster.png` | The static first frame, painted before the SVG is drawn. |
+| File                        | Purpose                                                 |
+| :-------------------------- | :------------------------------------------------------ |
+| `my-new-service-poster.png` | The first paint, drawn before the SVG is drawn over it. |
 
-The poster does not have to be made by hand — it is just frame 0 of the GIF. Copy the GIF in and
-run:
+The poster is not drawn by hand — it is a screenshot of the live SVG, taken at 2× so it stays
+sharp on a wide screen. Serve the built site and render it:
 
 ```sh
-python3 scripts/optimize_posters.py
+npm run build && npx vite preview --port 4321 &
+node scripts/render_posters.mjs http://localhost:4321/ my-service
 ```
 
-That rebuilds every poster from its GIF and quantises it to an indexed PNG, which is visually
-identical but about a third of the size.
+Because the poster is taken from the component rather than redrawn, the two cannot drift.
 
-> **Keep the spec and the GIF in step.** The node labels, the connections and the footer figures
-> in `specs.ts` are copied verbatim from the posters. If a project's architecture changes, the GIF
-> in that repository _and_ the spec here must both be updated.
+> **Keep the spec and the project in step.** The node labels, the connections and the footer
+> figures in `specs.ts` are copied verbatim from the project's own source. If a project's
+> architecture changes, the spec here has to change with it. `src/test/diagrams.test.ts` catches
+> the drawing mistakes a type checker cannot: a node outside its viewBox, a connector across a
+> box it does not belong to, a label wider than the box it sits in.
 
-### The GIFs have to survive a browser
+### The reference GIFs have to survive a browser
 
-A GIF that looks right in an image viewer can still render wrong in a browser, and both failure
-modes here were silent — the page simply looked like a poster.
+`docs/diagrams` still holds a GIF for each of the three index-entry projects. They are not shipped
+— they document those architectures — but a GIF that looks right in an image viewer can still
+render wrong in a browser, and both failure modes here were silent: the picture simply looked
+static, or had a black block over it.
 
 **Frame delay.** Chromium and Firefox clamp a frame delay below 10 ms to zero, so the animation
 never advances: the browser paints the first frame and stops. The diagrams are written with a
@@ -219,9 +231,9 @@ problem is the palette, not the disposal.
 frame carries the whole picture, so there is nothing to composite and nothing to mis-colour.
 
 ```sh
-python3 scripts/fix_gif_delays.py                  # repair every diagram
+python3 scripts/fix_gif_delays.py                  # repair every reference diagram
 python3 scripts/fix_gif_delays.py --delay 80       # a different frame delay
-python3 scripts/fix_gif_delays.py --colors 128      # a larger palette
+python3 scripts/fix_gif_delays.py --colors 128     # a larger palette
 ```
 
 Pillow's GIF writer takes `duration` in milliseconds and divides by ten itself before writing the
@@ -252,20 +264,21 @@ exactly as they were said and the section appears between Skills and Contact.
 portfolio/
 ├── public/
 │   ├── cv/CV.pdf              # the downloadable CV
-│   ├── diagrams/              # <slug>.gif + <slug>-poster.png, for the three featured projects
+│   ├── diagrams/              # <slug>-poster.png, for the three featured projects
 │   ├── fonts/                 # the three self-hosted variable fonts
 │   ├── og.png                 # Open Graph image (1200x630)
 │   ├── favicon.svg / .ico
 ├── docs/diagrams/             # the other three diagrams, kept as reference and not shipped
 ├── scripts/
 │   ├── fetch_fonts.sh         # downloads the web fonts
-│   ├── fix_gif_delays.py      # re-encode the diagram GIFs for the browser
+│   ├── fix_gif_delays.py      # re-encodes the reference GIFs for the browser
 │   ├── generate_og.py         # regenerates public/og.png
-│   ├── optimize_posters.py    # quantises the poster PNGs
+│   ├── render_posters.mjs     # screenshots the live SVG into the poster PNGs
+│   ├── optimize_posters.py    # quantises the reference poster PNGs
 │   ├── check_links.py         # link check
 │   ├── check_a11y.mjs         # axe-core audit
 │   ├── check_interactions.mjs # interaction tests
-│   ├── check_diagram_flow.mjs # the diagrams draw live and fetch their GIF on demand
+│   ├── check_diagram_flow.mjs # the diagrams draw live and enlarge as live SVG
 │   ├── check_header.mjs       # header layout at 15 widths
 │   ├── check_performance*.mjs # page weight
 │   ├── check_lighthouse*.mjs  # Lighthouse

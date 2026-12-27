@@ -46,7 +46,7 @@ entry to the `projects` array and the card appears in the Projects section.
 
 ```ts
 {
-  slug: 'my-new-service',              // must match the diagram filenames
+  slug: 'my-new-service',              // must match the poster filename
   title: 'My New Service',
   summary: 'One line describing what it does.',
   accent: 'cyan',                       // 'cyan' | 'violet' | 'amber'
@@ -58,31 +58,38 @@ entry to the `projects` array and the card appears in the Projects section.
   ],
   github: 'https://github.com/yamin-2001/my-new-service',
   demo: 'https://optional-demo-url',    // omit the key entirely if there is none
-  diagramAlt: 'Describe the diagram for screen readers.',
-  diagramCaption: 'Short caption under the diagram.',
+  diagram: {
+    alt: 'Describe the diagram for screen readers.',
+    caption: 'Short caption under the diagram.',
+    spec: 'my-service',                 // a key in src/diagrams/specs.ts
+  },
 }
 ```
 
-Then drop the two diagram files into `public/diagrams/`:
-
-| File                        | Purpose                                                         |
-| :-------------------------- | :-------------------------------------------------------------- |
-| `my-new-service.gif`        | The animated diagram.                                           |
-| `my-new-service-poster.png` | The static first frame. Loaded until the GIF scrolls into view. |
+The `diagram` key is what makes a project _featured_. Without it the project
+renders as a compact index entry and needs no image at all.
 
 ### Regenerating the posters
 
-The poster does not have to be made by hand — it is just frame 0 of the GIF.
-Copy the GIF in and run:
+A featured project needs one image in `public/diagrams/`:
+`my-new-service-poster.png`. It is not drawn by hand — it is a screenshot of the
+live SVG, taken at 2× so it stays sharp on a wide screen. Serve the built site
+and render it:
 
 ```sh
-python3 scripts/optimize_posters.py
+npm run build && npx vite preview --port 4321 &
+node scripts/render_posters.mjs http://localhost:4321/ my-service
 ```
 
-### The diagrams have to survive a browser
+Because the poster is taken from the component rather than redrawn, the two
+cannot drift. `npm run check:diagrams` then confirms the hand-over is invisible
+and that the lightbox draws the same live SVG rather than a raster image.
 
-Two GIF problems show up only in the browser, and both look the same — a
-static poster.
+### The reference GIFs have to survive a browser
+
+`docs/diagrams` still holds a GIF for each of the three index-entry projects.
+They are not shipped — they document those architectures — but two problems show
+up only in the browser, and both look the same: a static poster.
 
 **Frame delay.** Chromium and Firefox clamp a delay below 10 ms to zero, so
 the animation never advances. The diagrams are written with a 60 ms delay.
@@ -93,34 +100,25 @@ composites a frame against the canvas using that frame's own palette, so the
 rectangle appears as a black block. Every disposal method shows it — the
 problem is the palette, not the disposal.
 
-After regenerating a diagram, run:
+After regenerating one of those, run:
 
 ```sh
 python3 scripts/fix_gif_delays.py
 ```
 
 That re-encodes the GIF from its decoded frames so every frame carries the
-whole picture. Then check it in a real browser:
-
-```sh
-npm run check:diagrams
-```
+whole picture.
 
 ### Generating a diagram
 
-Each repository ships its own generator, so the diagram lives with the code it
-describes. See `docs/README.md` in the relevant repo — the pattern is:
+The reference diagrams are generated in the repositories that own them, so each
+one lives with the code it describes. See `docs/README.md` in the relevant repo —
+the pattern is:
 
 ```sh
 pip install Pillow
 python3 docs/generate_architecture.py    # writes docs/architecture.gif
 ```
-
-All five projects share one renderer, `docs/archkit.py`, so the diagrams read
-as one system. It holds the canvas, the palette, the node and edge primitives
-and the GIF encoder; the per-project `docs/generate_architecture.py` only holds
-the nodes, the edges and the labels. If you change the shared renderer, copy it
-to the other four repos to keep them consistent.
 
 ## Other sections
 
@@ -148,7 +146,7 @@ to the other four repos to keep them consistent.
 | `npm run check:links`        | Verify every link in the built site resolves                    |
 | `npm run check:a11y`         | axe-core audit, both themes, desktop + mobile                   |
 | `npm run check:interactions` | Drive the mobile menu, theme toggle and lightbox                |
-| `npm run check:diagrams`     | Confirm every diagram loads lazily and animates                 |
+| `npm run check:diagrams`     | Confirm every diagram draws live and enlarges as live SVG       |
 | `npm run check:header`       | Check the header layout at 15 viewport widths                   |
 | `npm run check:perf`         | Report page weight, request count and load timings              |
 | `npm run check:lighthouse`   | Lighthouse audit (`check:lighthouse:mobile` for mobile)         |

@@ -57,9 +57,9 @@ export const projects: Project[] = [
     github: 'https://github.com/yamin-2001/banking-microservices',
     kind: 'Event-driven banking · Java, Kafka',
     diagram: {
-      alt: 'Animated architecture diagram of the banking platform: a client reaches an API Gateway, which fans out to seven service boxes; services connect to Redis, PostgreSQL and Kafka, and Kafka connects to a Saga and outbox box.',
+      alt: 'Animated architecture diagram of the banking platform: a browser front end calls the API gateway, which routes three prefixes — auth, accounts and transfers — to the user, account and fund-transfer services. The fund-transfer saga then drives the rest over Kafka: core-banking writes the ledger, charge-fee prices the transfer, otp-service issues the code and notification sends the e-mail. Postgres and Redis hold the state, and Eureka, the event bus and the Grafana stack sit alongside.',
       caption:
-        'Gateway fan-out over Eureka routing, service-to-store access, and the Kafka path into the Saga orchestrator.',
+        'The gateway routes three prefixes; everything else — the ledger, the fee, the OTP — is a command on Kafka, driven by the saga in fund-transfer-service.',
       spec: 'banking',
     },
   },
@@ -78,9 +78,9 @@ export const projects: Project[] = [
     github: 'https://github.com/yamin-2001/testimonial-platform',
     kind: 'Multi-tenant SaaS · Java, Next.js',
     diagram: {
-      alt: 'Animated architecture diagram of the testimonial SaaS: guests, an embed widget and an owner reach a Next.js app, which proxies to a Spring Boot API that fans out to auth, spaces, inbox and billing modules backed by PostgreSQL, with Stripe, Turnstile and SMTP alongside.',
+      alt: 'Animated architecture diagram of the testimonial SaaS: a guest, an owner and a customer site embedding the widget all reach the Next.js app, whose rewrite proxies /api to a Spring Boot modular monolith. The API fans out to six packages — auth, spaces, testimonials, embed, billing and analytics — backed by one PostgreSQL database, with Stripe, Cloudflare Turnstile and Bucket4j alongside.',
       caption:
-        'Guest and owner entry points, the single-origin API proxy, and the module fan-out over one shared route.',
+        'Three entry points, one Next.js origin, and the rewrite that proxies /api to a modular monolith of six feature packages.',
       spec: 'testimonial',
     },
   },
@@ -108,9 +108,9 @@ export const projects: Project[] = [
     github: 'https://github.com/Md-Jahid-Hasan-10/ekyc-worker',
     kind: 'Multi-tenant e-KYC · Java, React',
     diagram: {
-      alt: 'Animated architecture diagram of the eKYC platform in four columns: a customer phone and React web app capture the journey; an API writes to PostgreSQL and publishes to Kafka through an outbox; the worker verifies documents, OCR and face through Tesseract and AWS Rekognition; and screening and risk fan out to an audit trail, notifications and a signed webhook to the bank.',
+      alt: 'Animated architecture diagram of the eKYC platform: a customer phone and the React web app capture the journey behind nginx, the API writes to PostgreSQL, and an outbox relay publishes to Kafka. The worker consumes two of those topics into eight capability modules — document, OCR, face, screening, risk, notification, webhook and audit — which call AWS Rekognition, Tesseract, AWS KMS, a PEP and sanctions provider, Amazon SES and SSL Wireless SMS, and deliver a signed verdict to the bank.',
       caption:
-        'Four stages — capture, intake, verify, decide — with the eight worker capabilities and the three ways a verdict leaves the platform.',
+        'Capture behind a proxy, an outbox relay onto Kafka, and the eight worker capabilities calling their providers — ending in a signed verdict for the bank.',
       spec: 'ekyc',
     },
   },

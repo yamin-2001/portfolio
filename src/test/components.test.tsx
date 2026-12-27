@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Competitive } from '../components/Competitive';
 import { Projects } from '../components/Projects';
 import { DiagramLightbox } from '../components/DiagramLightbox';
+import { getSpec } from '../diagrams/specs';
 
 describe('Competitive', () => {
   it('shows the peak rating and the problems-solved total', () => {
@@ -72,7 +73,9 @@ describe('Projects', () => {
 
     expect(onOpenDiagram).toHaveBeenCalledOnce();
     const content = onOpenDiagram.mock.calls[0]![0];
-    expect(content.src).toContain('.gif');
+    // The lightbox draws the spec itself rather than a raster image of it, so
+    // that enlarging it cannot blur.
+    expect(getSpec(content.spec)).toBeTruthy();
     expect(content.alt.length).toBeGreaterThan(20);
   });
 });
@@ -84,7 +87,7 @@ describe('DiagramLightbox', () => {
 
     rerender(
       <DiagramLightbox
-        content={{ src: '/d.gif', alt: 'A diagram', caption: 'Banking — the flow' }}
+        content={{ spec: 'banking', alt: 'A diagram', caption: 'Banking — the flow' }}
         onClose={() => {}}
       />,
     );
@@ -96,7 +99,7 @@ describe('DiagramLightbox', () => {
     const onClose = vi.fn();
     render(
       <DiagramLightbox
-        content={{ src: '/d.gif', alt: 'A diagram', caption: 'Caption' }}
+        content={{ spec: 'banking', alt: 'A diagram', caption: 'Caption' }}
         onClose={onClose}
       />,
     );

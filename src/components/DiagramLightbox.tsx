@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Icon } from './Icon';
+import { ArchitectureDiagram } from '../diagrams/ArchitectureDiagram';
+import { getSpec } from '../diagrams/specs';
 
 export type LightboxContent = {
-  src: string;
+  /** The key of the diagram spec to draw. */
+  spec: string;
   alt: string;
   caption: string;
 };
@@ -17,6 +20,20 @@ type Props = {
  *
  * <dialog> traps focus and closes on Escape for free, which is why it is used
  * instead of a hand-rolled overlay.
+ *
+ * The enlarged diagram is the same live SVG as the inline one, not a raster
+ * image of it. A GIF or a PNG has a fixed number of pixels, so enlarging it
+ * past that number blurs the text and the connector edges — which is exactly
+ * what an enlarged diagram is for. The SVG has no such limit: it is as sharp
+ * at any zoom as the display can show, it follows the theme, and the request
+ * flow keeps animating while it is enlarged.
+ *
+ * The width is what makes the whole picture fit. It is the smallest of three
+ * limits — the window's width, a sensible maximum, and the height the window
+ * can spare once the caption and the margins are taken out, converted to a
+ * width at the diagram's own aspect ratio. Whichever binds, the panel is
+ * exactly the diagram's shape and the SVG fills it, so a tall diagram shrinks
+ * to fit instead of being cut off at the bottom.
  */
 export function DiagramLightbox({ content, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -28,22 +45,30 @@ export function DiagramLightbox({ content, onClose }: Props) {
     if (!content && dlg.open) dlg.close();
   }, [content]);
 
+  const spec = content ? getSpec(content.spec) : undefined;
+  const ratio = spec ? spec.width / spec.height : 1;
+  const width = `min(96vw, 1400px, (100dvh - 6rem) * ${ratio})`;
+
   return (
     <dialog
       ref={ref}
       id="diagram-lightbox"
-      className="m-auto w-[min(96vw,1100px)] max-w-none rounded-xl border border-line bg-base-100 p-0 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[calc(100dvh-1.5rem)] max-w-none rounded-xl border border-line bg-base-100 p-0 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      style={{ width }}
       aria-label="Architecture diagram"
       onClose={onClose}
     >
       <div className="relative">
-        {content && (
-          <img
-            id="lightbox-img"
-            src={content.src}
-            alt={content.alt}
-            className="w-full rounded-xl"
-          />
+        {content && spec && (
+          <div
+            className="diagram-panel w-full"
+            style={{ aspectRatio: `${spec.width} / ${spec.height}` }}
+            data-lightbox-diagram={spec.id}
+            role="img"
+            aria-label={content.alt}
+          >
+            <ArchitectureDiagram spec={spec} animate />
+          </div>
         )}
         <button
           type="button"

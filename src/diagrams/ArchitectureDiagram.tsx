@@ -30,22 +30,22 @@ export function ArchitectureDiagram({ spec, animate }: Props) {
   return (
     <svg
       viewBox={spec.viewBox}
-      className={`h-full w-full ${focused ? 'diagram-focused' : ''}`}
+      className={`block h-full w-full ${focused ? 'diagram-focused' : ''}`}
       role="presentation"
       preserveAspectRatio="xMidYMid meet"
     >
       {/* The title block. */}
-      <text className="diagram-title" x={16} y={22}>
+      <text className="diagram-title" x={24} y={34}>
         {spec.title}
       </text>
-      <text className="diagram-node-sub" x={16} y={36}>
+      <text className="diagram-node-sub" x={24} y={58}>
         {spec.subtitle}
       </text>
 
       {/* The legend. The stride has to clear the longest label — 'async /
-          event' at 9px mono is about 70 units wide — or the next swatch is
+          event' at 12px mono is about 108 units wide — or the next swatch is
           drawn on top of it. */}
-      <g transform={`translate(${spec.width - 290}, 18)`}>
+      <g transform={`translate(${spec.width - 470}, 32)`}>
         {spec.legend.map((item, i) => {
           const colors: Record<string, string> = {
             service: 'var(--diagram-cyan)',
@@ -55,22 +55,32 @@ export function ArchitectureDiagram({ spec, animate }: Props) {
             external: 'var(--diagram-violet)',
           };
           return (
-            <g key={item.label} transform={`translate(${i * 98}, 0)`}>
+            <g key={item.label} transform={`translate(${i * 152}, 0)`}>
               <rect
                 x={0}
-                y={-7}
-                width={14}
-                height={4}
+                y={-11}
+                width={24}
+                height={6}
                 rx={1}
                 fill={colors[item.kind] ?? 'var(--diagram-dim)'}
               />
-              <text className="diagram-legend-label" x={20} y={-2}>
+              <text className="diagram-legend-label" x={34} y={-3}>
                 {item.label}
               </text>
             </g>
           );
         })}
       </g>
+
+      {/* The labelled regions, behind everything else. */}
+      {spec.groups?.map((group) => (
+        <g key={group.label} className="diagram-group">
+          <rect x={group.x} y={group.y} width={group.w} height={group.h} rx={4} />
+          <text x={group.x + 14} y={group.y + 24}>
+            {group.label}
+          </text>
+        </g>
+      ))}
 
       {/* The connectors, under the boxes. */}
       <g>
@@ -108,7 +118,7 @@ export function ArchitectureDiagram({ spec, animate }: Props) {
       <text
         className="diagram-legend-label"
         x={spec.width / 2}
-        y={spec.height - 14}
+        y={spec.height - 20}
         textAnchor="middle"
       >
         {spec.footer}

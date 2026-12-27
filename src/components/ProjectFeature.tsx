@@ -16,6 +16,11 @@ type Props = {
  * The diagram spans seven columns and the prose five, and the two features
  * alternate sides so the page reads as a zig-zag rather than two identical
  * rows. There is no card around it — a hairline rule above is enough.
+ *
+ * The diagram is a live SVG, so its resolution does not depend on the width it
+ * is given: at seven columns it is a preview of itself, drawn from the same
+ * vectors that the lightbox draws at full size. The type is set in the diagram's
+ * own units, so it stays crisp at any panel width.
  */
 export function ProjectFeature({ project, flip, onOpenDiagram }: Props) {
   const prose = (
@@ -83,7 +88,7 @@ export function ProjectFeature({ project, flip, onOpenDiagram }: Props) {
           caption={project.diagram.caption}
           title={project.title}
           spec={project.diagram.spec}
-          onOpen={(src, alt, caption) => onOpenDiagram({ src, alt, caption })}
+          onOpen={(spec, alt, caption) => onOpenDiagram({ spec, alt, caption })}
         />
       )}
     </div>

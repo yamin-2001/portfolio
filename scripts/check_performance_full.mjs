@@ -42,7 +42,7 @@ for (const r of images.sort((a, b) => b.size - a.size)) {
 
 const gifRequests = requests.filter((r) => r.url.endsWith('.gif'));
 console.log(
-  `\n  gifs fetched: ${gifRequests.length} (the animated GIFs are the lightbox images, so 0 is expected here)`,
+  `\n  gifs fetched: ${gifRequests.length} (the diagrams are live SVG, so 0 is expected here)`,
 );
 
 // The live diagrams are SVG, so they cost nothing beyond the markup.

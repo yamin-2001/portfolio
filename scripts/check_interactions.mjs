@@ -95,13 +95,13 @@ const pass = (m) => {
   stored ? pass('theme persisted to localStorage') : fail('theme not persisted');
 
   // Scrolling a diagram into view draws the live SVG over the poster. The
-  // image src stays the poster — the animated GIF is now the lightbox
-  // image, fetched only when the lightbox opens.
+  // image stays the poster — the enlarged view is the same live SVG, not a
+  // raster of it, so nothing is fetched on demand.
   const firstBtn = page.locator('[data-diagram]').first();
-  const srcBefore = await page.locator('img[data-gif]').first().getAttribute('src');
+  const srcBefore = await firstBtn.locator('img').first().getAttribute('src');
   await firstBtn.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
-  const srcAfter = await page.locator('img[data-gif]').first().getAttribute('src');
+  const srcAfter = await firstBtn.locator('img').first().getAttribute('src');
   srcBefore === srcAfter && srcAfter.includes('-poster.png')
     ? pass('the poster stays as the image src')
     : fail(`the image src changed (${srcBefore} -> ${srcAfter})`);
@@ -112,30 +112,41 @@ const pass = (m) => {
     ? pass('the live diagram fades in over the poster')
     : fail(`the live diagram did not fade in (opacity ${liveOpacity})`);
 
-  // Click opens the lightbox with the right image and caption.
+  // Click opens the lightbox with the right diagram and caption.
   await firstBtn.click();
   await page.waitForTimeout(600);
   const dlgOpen = await page.evaluate(() => document.getElementById('diagram-lightbox').open);
   dlgOpen ? pass('lightbox opens') : fail('lightbox did not open');
-  const lbSrc = await page.getAttribute('#lightbox-img', 'src');
-  const lbAlt = await page.getAttribute('#lightbox-img', 'alt');
+
+  const lbAlt = await page.getAttribute('[data-lightbox-diagram]', 'aria-label');
   const lbCap = await page.textContent('#lightbox-caption');
-  lbSrc && lbSrc.endsWith('.gif') ? pass('lightbox shows the gif') : fail(`lightbox src=${lbSrc}`);
-  lbAlt && lbAlt.length > 20 ? pass('lightbox img has alt text') : fail('lightbox img missing alt');
+  lbAlt && lbAlt.length > 20 ? pass('lightbox diagram has alt text') : fail('lightbox missing alt');
   lbCap && lbCap.length > 10 ? pass('lightbox caption set') : fail('lightbox caption empty');
 
-  // The GIF is requested now, when the lightbox is open. It is the one
-  // thing that is fetched on demand.
-  const frames = await page.evaluate(async () => {
-    const img = document.querySelector('#lightbox-img');
-    const res = await fetch(img.src);
-    const blob = await res.blob();
-    const bmp = await createImageBitmap(blob);
-    return { w: bmp.width, h: bmp.height, type: blob.type };
+  // The enlarged diagram is drawn, not rasterised: an SVG scales to any zoom
+  // without blurring, which is the whole point of enlarging it.
+  const lbSvg = await page.evaluate(() => {
+    const el = document.querySelector('[data-lightbox-diagram] svg');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return {
+      nodes: el.querySelectorAll('[data-node]').length,
+      edges: el.querySelectorAll('[data-edge]').length,
+      rasters: document.querySelectorAll('[data-lightbox-diagram] img').length,
+      top: r.top,
+      bottom: r.bottom,
+      viewport: window.innerHeight,
+    };
   });
-  frames.w === 1003 && frames.h === 595
-    ? pass('gif decodes at 1003x595')
-    : fail(`gif size ${frames.w}x${frames.h}`);
+  lbSvg && lbSvg.nodes >= 8 && lbSvg.edges >= 8
+    ? pass(`lightbox draws the live SVG (${lbSvg.nodes} nodes, ${lbSvg.edges} edges)`)
+    : fail('lightbox does not draw a live SVG');
+  lbSvg && lbSvg.rasters === 0
+    ? pass('lightbox holds no raster image')
+    : fail('lightbox contains a raster image');
+  lbSvg && lbSvg.top >= 0 && lbSvg.bottom <= lbSvg.viewport + 0.5
+    ? pass('the enlarged diagram fits the window')
+    : fail(`the enlarged diagram is cut off (${JSON.stringify(lbSvg)})`);
 
   await page.screenshot({ path: `${OUT}/desktop-lightbox.png` });
 

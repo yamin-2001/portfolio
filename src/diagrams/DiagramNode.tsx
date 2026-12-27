@@ -43,7 +43,7 @@ export function DiagramNode({ node, active, delay, onHover }: Props) {
         rx={2}
         fill={style.fill}
         stroke={style.stroke}
-        strokeWidth={1.25}
+        strokeWidth={1.5}
       />
 
       {node.sub ? (
@@ -51,7 +51,7 @@ export function DiagramNode({ node, active, delay, onHover }: Props) {
           <text
             className="diagram-node-label"
             x={cx}
-            y={node.y + node.h / 2 - 3}
+            y={node.y + node.h / 2 - 2}
             textAnchor="middle"
           >
             {node.label}
@@ -59,7 +59,7 @@ export function DiagramNode({ node, active, delay, onHover }: Props) {
           <text
             className="diagram-node-sub"
             x={cx}
-            y={node.y + node.h / 2 + 11}
+            y={node.y + node.h / 2 + 13}
             textAnchor="middle"
           >
             {node.sub}
