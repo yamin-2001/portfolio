@@ -85,7 +85,9 @@ export const competitive = {
     platforms: ['Codeforces', 'AtCoder', 'CodeChef', 'LightOJ', 'CSES', 'Toph'],
   },
   contests: [
-    { name: 'NSUCEC Cybernauts IUPC 2026', result: 'Ranked 8th', detail: 'out of 150+ teams' },
+    { name: 'NSUCEC Cybernauts IUPC 2026', result: 'Ranked 8th', detail: 'of 150+ teams' },
+    { name: 'ICPC Dhaka Regional 2026', result: 'Ranked 21st', detail: 'of 276 teams' },
+    { name: 'IUT IUPC 2026', result: 'Ranked 28th', detail: 'of 112 teams' },
     {
       name: 'ICPC Asia West Continent Championship 2025–26',
       result: 'Qualified Participant',
@@ -94,6 +96,8 @@ export const competitive = {
     { name: 'ICPC Dhaka Regional 2025', result: 'Ranked 19th', detail: 'of 300+ teams' },
     { name: 'Uttara University IUPC 2025', result: 'Ranked 16th', detail: 'of 130+ teams' },
     { name: 'DUET IUPC 2025', result: 'Ranked 15th', detail: 'of 130+ teams' },
+    { name: 'Metropolitan University IUPC 2025', result: 'Ranked 21st', detail: 'of 98 teams' },
+    { name: 'AUST IUPC 2025', result: 'Ranked 23rd', detail: 'of 130 teams' },
   ],
 };
 
